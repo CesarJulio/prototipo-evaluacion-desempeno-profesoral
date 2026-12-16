@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo · Evaluación del desempeño profesoral</title>
+<style>
+:root{--teal:#2f7d84;--teal2:#245f65;--bg:#f3f3f0;--card:#fff;--line:#e2e2dc;--txt:#1f2a2c;--mut:#6b7678;
+--ok:#2e7d32;--warn:#b26a00;--bad:#c62828;--info:#1565c0;--sel:#e7f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;color:var(--txt);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;position:sticky;top:0;z-index:20}
+header.top h1{font-size:16px;font-weight:600;margin:0;flex:1}
+.tag{background:#ffd54f;color:#3b2f00;font-weight:700;font-size:11px;padding:3px 8px;border-radius:10px;letter-spacing:.3px}
+header.top button{background:transparent;border:1px solid #ffffff88;color:#fff;border-radius:4px;padding:5px 10px;cursor:pointer;font-size:12px}
+.wrap{display:flex;min-height:calc(100vh - 46px)}
+nav.side{width:232px;background:#fff;border-right:1px solid var(--line);padding:10px 0;flex-shrink:0}
+nav.side a{display:block;padding:9px 18px;color:var(--txt);text-decoration:none;border-left:3px solid transparent;cursor:pointer}
+nav.side a:hover{background:#f6f6f3}
+nav.side a.act{background:var(--sel);border-left-color:var(--teal);font-weight:600}
+nav.side .sep{font-size:11px;color:var(--mut);text-transform:uppercase;padding:14px 18px 4px;letter-spacing:.5px}
+main{flex:1;padding:18px 24px 60px;max-width:1280px}
+h2.pt{font-size:22px;font-weight:500;margin:4px 0 2px}
+.crumb{color:var(--mut);font-size:12px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:15px}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600;background:#fafaf8}
+td.c,th.c{text-align:center}
+td.r,th.r{text-align:right}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:4px;padding:7px 12px;cursor:pointer;font-size:13px}
+.btn:hover{background:var(--teal2)}
+.btn.sec{background:#e9ecec;color:var(--txt)}
+.btn.sec:hover{background:#dde2e2}
+.btn.sm{padding:4px 8px;font-size:12px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+a.lk{color:var(--teal2);cursor:pointer;text-decoration:underline}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.p-fin{background:#e3f2e5;color:var(--ok)}.p-pen{background:#fff3e0;color:var(--warn)}.p-no{background:#fdecea;color:var(--bad)}.p-inf{background:#e3eefb;color:var(--info)}
+.cl{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:3px;margin-right:4px}
+.cl-Crítico{background:#fdecea;color:#b71c1c}.cl-Esencial{background:#e3eefb;color:#0d47a1}.cl-Complementario{background:#eceff1;color:#455a64}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fff}
+.kpi .k{font-size:11px;color:var(--mut);text-transform:uppercase}
+.kpi .v{font-size:22px;font-weight:600;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--mut)}
+.form-head{background:linear-gradient(120deg,#e9f4f5,#fff);border:1px solid var(--line);border-radius:6px;padding:14px;text-align:center;margin-bottom:12px}
+.form-head div{margin:3px 0}
+.form-head .n{font-weight:700;font-size:15px}
+.leyenda{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.leyenda div{border:1px solid var(--line);border-radius:4px;padding:6px;font-size:11.5px;background:#fff}
+.leyenda b{display:block;font-size:12px}
+table.inst td.op{text-align:center;width:62px}
+table.inst td.op input{width:17px;height:17px;cursor:pointer}
+table.inst td.op.dis{background:#f3f3f3}
+table.inst tr.comp td{background:#eef6f7;font-weight:700;font-size:12.5px}
+table.inst tr.err td{background:#fff4f4}
+table.inst td.cod{width:52px;font-weight:600;color:var(--mut)}
+.sub{font-size:11.5px;color:var(--mut);margin-top:3px}
+textarea,input[type=text],input[type=date],input[type=number],select{font:inherit;border:1px solid #cfd5d5;border-radius:4px;padding:6px 8px;width:100%;background:#fff}
+textarea{min-height:58px;resize:vertical}
+label.f{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:160px}
+.msg{border-radius:4px;padding:8px 12px;margin:8px 0;font-size:13px}
+.msg.ok{background:#e8f5e9;color:#1b5e20}.msg.bad{background:#fdecea;color:#8e1b1b}.msg.warn{background:#fff8e1;color:#6d4c00}.msg.info{background:#e8f1fb;color:#0d3c74}
+.msg ul{margin:4px 0 0 18px;padding:0}
+.score{font-size:30px;font-weight:300;text-align:center;font-style:italic;margin:6px 0}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp>div{border:1px solid var(--line);border-radius:6px;padding:10px;text-align:center}
+.cmp .ant{background:#fafafa}.cmp .nue{background:#eef7f7;border-color:#b7dadd}
+.cmp .t{font-size:11px;text-transform:uppercase;color:var(--mut)}
+.cmp .v{font-size:24px;font-weight:600}
+.sem{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.s-f{background:#2e7d32}.s-a{background:#7cb342}.s-o{background:#f9a825}.s-c{background:#c62828}
+.cat{font-weight:700}
+.cat-Excelente{color:#1b5e20}.cat-Sobresaliente{color:#33691e}.cat-Bueno{color:#0d47a1}.cat-Aceptable{color:#b26a00}.cat-Insuficiente{color:#b71c1c}
+.case{border:1px solid var(--line);border-radius:6px;padding:10px;background:#fff;cursor:pointer}
+.case:hover{border-color:var(--teal)}
+.case.sel{outline:2px solid var(--teal)}
+.case .h{font-size:12px;color:var(--mut)}
+.case .t{font-weight:600;margin:2px 0 6px}
+.bar{height:8px;background:#eceff0;border-radius:4px;overflow:hidden;margin:3px 0}
+.bar i{display:block;height:100%}
+.steps{display:flex;gap:8px;margin:6px 0 12px}
+.steps div{flex:1;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#fff;font-size:12.5px}
+.steps div.done{border-color:#a5d6a7;background:#f1f8f1}
+.steps div.cur{border-color:var(--teal);background:var(--sel)}
+.mut{color:var(--mut)}
+.small{font-size:12px}
+.right{text-align:right}
+.hide{display:none}
+details summary{cursor:pointer;color:var(--teal2);font-weight:600}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.toolbar select{width:auto}
+@media print{nav.side,header.top button,.noprint{display:none}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Sistema Integral para la Valoración y Reconocimiento del Desempeño Profesoral</h1>
+  <span class="tag">PROTOTIPO DE PRUEBAS · DATOS FICTICIOS</span>
+  <button onclick="reiniciar()">Reiniciar datos de prueba</button>
+</header>
+<div class="wrap">
+<nav class="side" id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+const DATA = {"items": [{"code": "F1", "texto": "Programa y desarrolla las actividades académicas que le son asignadas (cursos, talleres y prácticas).", "textoEst": null, "comp": "Funciones", "clase": "Crítico", "peso": 3, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Adm": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "F3", "texto": "Brinda asesoría a los estudiantes de sus cursos, talleres y prácticas por fuera de la labor asignada en aula, laboratorio o institución.", "textoEst": null, "comp": "Funciones", "clase": "Esencial", "peso": 2, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Adm": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "F4a", "texto": "Promueve avances académicos en su área de desempeño.", "textoEst": null, "comp": "Funciones", "clase": "Complementario", "peso": 1, "na": true, "soporte": null, "aplica": {"Auto": ["Titular"], "Coe": ["Titular"], "Adm": ["Titular"]}}, {"code": "F4b", "texto": "Gestiona la vinculación de la institución a redes académicas de alcance regional, nacional o internacional.", "textoEst": null, "comp": "Funciones", "clase": "Complementario", "peso": 1, "na": true, "soporte": null, "aplica": {"Auto": ["Titular"], "Coe": ["Titular"], "Adm": ["Titular"]}}, {"code": "F6", "texto": "Presenta propuestas de creación de nuevos programas académicos, fundamentadas en la normatividad vigente.", "textoEst": null, "comp": "Funciones", "clase": "Complementario", "peso": 1, "na": true, "soporte": null, "aplica": {"Auto": ["Titular"], "Coe": ["Titular"], "Adm": ["Titular"]}}, {"code": "F7", "texto": "Asesora a profesionales con menor experiencia profesional o docente.", "textoEst": null, "comp": "Funciones", "clase": "Complementario", "peso": 1, "na": true, "soporte": null, "aplica": {"Auto": ["Asistente", "Asociado", "Titular"], "Coe": ["Asistente", "Asociado", "Titular"], "Adm": ["Asistente", "Asociado", "Titular"]}}, {"code": "F8", "texto": "Presenta propuestas de programas de capacitación y actualización para el profesorado de su área de desempeño.", "textoEst": null, "comp": "Funciones", "clase": "Complementario", "peso": 1, "na": true, "soporte": null, "aplica": {"Auto": ["Asociado", "Titular"], "Coe": ["Asociado", "Titular"], "Adm": ["Asociado", "Titular"]}}, {"code": "F9", "texto": "Coordina con idoneidad los programas de pregrado o posgrado, áreas académicas o campos de formación que le han sido asignados institucionalmente.", "textoEst": null, "comp": "Funciones", "clase": "Complementario", "peso": 1, "na": true, "soporte": null, "aplica": {"Auto": ["Asociado", "Titular"], "Coe": ["Asociado", "Titular"], "Adm": ["Asociado", "Titular"]}}, {"code": "F10", "texto": "Cumple, conforme a la normatividad, las funciones que le corresponden en los consejos y comités institucionales de los que hace parte.", "textoEst": null, "comp": "Funciones", "clase": "Complementario", "peso": 1, "na": true, "soporte": null, "aplica": {"Auto": ["Asistente", "Asociado", "Titular"], "Coe": ["Asistente", "Asociado", "Titular"], "Adm": ["Asistente", "Asociado", "Titular"]}}, {"code": "F11a", "texto": "Dirige las modalidades de grado que le son asignadas.", "textoEst": null, "comp": "Funciones", "clase": "Esencial", "peso": 2, "na": true, "soporte": "Acto de asignación como director de la modalidad de grado y registro de seguimiento.", "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Adm": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "F11b", "texto": "Evalúa las modalidades de grado que le son asignadas.", "textoEst": null, "comp": "Funciones", "clase": "Esencial", "peso": 2, "na": true, "soporte": "Acta de evaluación o de sustentación de la modalidad de grado.", "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Adm": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "F12b", "texto": "Participa en los programas de investigación incluidos en su planeación académica.", "textoEst": null, "comp": "Funciones", "clase": "Complementario", "peso": 1, "na": true, "soporte": "Registro de la actividad de investigación en la planeación e informe de avance o producto.", "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Adm": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "F12c", "texto": "Participa en los programas de extensión incluidos en su planeación académica.", "textoEst": null, "comp": "Funciones", "clase": "Complementario", "peso": 1, "na": true, "soporte": "Registro de la actividad de extensión en la planeación e informe de la actividad.", "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Adm": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "F13a", "texto": "Elabora las evaluaciones de las actividades académicas que le son asignadas.", "textoEst": null, "comp": "Funciones", "clase": "Esencial", "peso": 2, "na": false, "soporte": "Evaluaciones elaboradas, en copia o en la plataforma académica.", "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Adm": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "F13b", "texto": "Realiza las evaluaciones en las fechas programadas en el calendario académico.", "textoEst": null, "comp": "Funciones", "clase": "Crítico", "peso": 3, "na": false, "soporte": "Registro de calificaciones en el sistema académico dentro de las fechas del calendario.", "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Adm": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E1", "texto": "Desarrolla actividades que permiten a los estudiantes poner en práctica los conocimientos impartidos.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Esencial", "peso": 2, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E2", "texto": "Da a conocer a los estudiantes el programa de la asignatura durante la primera semana de clase.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Esencial", "peso": 2, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E4", "texto": "Incorpora en la asignatura las teorías y los avances recientes de su campo.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Esencial", "peso": 2, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E5a", "texto": "Estimula en los estudiantes la lectura y la comprensión lectora.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Esencial", "peso": 2, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E5b", "texto": "Promueve en los estudiantes la coherencia y la cohesión de su discurso oral o escrito.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Esencial", "peso": 2, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E6a", "texto": "Estimula en los estudiantes habilidades cognitivas como comprender, analizar, interpretar y argumentar.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Esencial", "peso": 2, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E6b", "texto": "Orienta a los estudiantes para que planifiquen, revisen y evalúen su propio aprendizaje, de modo que aprendan con autonomía.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Esencial", "peso": 2, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E7", "texto": "Emplea diversas estrategias de enseñanza que facilitan la participación de los estudiantes y la apropiación del conocimiento.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Esencial", "peso": 2, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E8", "texto": "Demuestra dominio de los temas de la asignatura.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Esencial", "peso": 2, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E9", "texto": "Da a conocer a los estudiantes sus calificaciones antes de registrarlas en el sistema académico.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Crítico", "peso": 3, "na": false, "soporte": "Constancia de la socialización de las calificaciones antes de su registro.", "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E10", "texto": "Cumple con el desarrollo del contenido programático de la asignatura.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Crítico", "peso": 3, "na": false, "soporte": null, "aplica": {"Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E11", "texto": "Plantea exigencias académicas que fomentan la responsabilidad y el compromiso de los estudiantes.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Esencial", "peso": 2, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E12a", "texto": "Cumple con puntualidad los horarios de clase programados institucionalmente.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Crítico", "peso": 3, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "E12b", "texto": "Cumple con puntualidad las asesorías programadas institucionalmente o acordadas con los estudiantes.", "textoEst": null, "comp": "El acto de enseñanza y aprendizaje", "clase": "Esencial", "peso": 2, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "R1", "texto": "Mantiene un trato respetuoso, cordial y tolerante con las personas de la comunidad universitaria (estudiantes, colegas, personal administrativo y de servicios generales).", "textoEst": "Mantiene un trato respetuoso, cordial y tolerante con los estudiantes.", "comp": "Relaciones interpersonales", "clase": "Crítico", "peso": 3, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Adm": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "R2", "texto": "Brinda un trato inclusivo y respetuoso de los derechos humanos a las personas de la comunidad universitaria, independientemente de sus diferencias raciales, religiosas, de género u otras.", "textoEst": "Brinda a los estudiantes un trato inclusivo y respetuoso de sus derechos humanos, independientemente de sus diferencias raciales, religiosas, de género u otras.", "comp": "Relaciones interpersonales", "clase": "Crítico", "peso": 3, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Adm": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "R4", "texto": "Se presenta a sus actividades académicas en condiciones de sobriedad (sin influencia de alcohol ni de otras sustancias psicoactivas).", "textoEst": null, "comp": "Relaciones interpersonales", "clase": "Crítico", "peso": 3, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Adm": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}, {"code": "R5", "texto": "Cumple las normas legales e institucionales que regulan la vida académica, incluidas las relativas al porte de armas.", "textoEst": null, "comp": "Relaciones interpersonales", "clase": "Crítico", "peso": 3, "na": false, "soporte": null, "aplica": {"Auto": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Coe": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Adm": ["Auxiliar", "Asistente", "Asociado", "Titular"], "Est": ["Auxiliar", "Asistente", "Asociado", "Titular"]}}], "cats": ["Auxiliar", "Asistente", "Asociado", "Titular"]};
+</script>
+<script>
+"use strict";
+/* ================= Parámetros de la propuesta ================= */
+const CATS = DATA.cats;
+const OPC = [
+  {k:'N', t:'Nunca', v:0, va:1, def:'La conducta no se presentó en ninguna de las ocasiones en que correspondía.'},
+  {k:'CN',t:'Casi nunca', v:25, va:2, def:'La conducta se presentó solo en ocasiones aisladas.'},
+  {k:'AV',t:'A veces', v:50, va:3, def:'La conducta se presentó en algunas ocasiones sí y en otras no, en proporción semejante.'},
+  {k:'CS',t:'Casi siempre', v:75, va:4, def:'La conducta se presentó en la mayoría de las ocasiones, con excepciones aisladas.'},
+  {k:'S', t:'Siempre', v:100, va:5, def:'La conducta se presentó en todas las ocasiones en que correspondía durante el periodo, sin excepciones conocidas.'}];
+const OV = Object.fromEntries(OPC.map(o=>[o.k,o]));
+const TIPOS = {
+  auto:{nombre:'Autoevaluación', sigla:'POA', key:'Auto', peso:10, pesoAnt:20},
+  est: {nombre:'Heteroevaluación Estudiantil', sigla:'POHE', key:'Est', peso:40, pesoAnt:30},
+  adm: {nombre:'Heteroevaluación Administrativa', sigla:'POHDC', key:'Adm', peso:30, pesoAnt:30},
+  coe: {nombre:'Coevaluación', sigla:'POC', key:'Coe', peso:20, pesoAnt:20}};
+const ORDEN_T = ['auto','coe','adm','est'];
+const COMPS = ['Funciones','El acto de enseñanza y aprendizaje','Relaciones interpersonales'];
+const CATEG = [[90,'Excelente'],[80,'Sobresaliente'],[70,'Bueno'],[60,'Aceptable'],[-1,'Insuficiente']];
+const ITEMS = DATA.items;
+const IT = Object.fromEntries(ITEMS.map(i=>[i.code,i]));
+const PERIODO = '2027-1 (prueba)';
+const FACULTAD = 'Facultad de Prueba';
+
+const trunc2 = x => Math.trunc(x*100 + 1e-7)/100;
+const fmt = x => (x===null||x===undefined||isNaN(x)) ? '—' : trunc2(x).toFixed(2).replace('.',',');
+const categoria = s => CATEG.find(c=>s>=c[0])[1];
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const semaforo = s => s>=90?['s-f','Fortaleza']:s>=75?['s-a','Adecuado']:s>=60?['s-o','En observación']:['s-c','Crítico'];
+
+function instrumento(tipo, cat){
+  const key = TIPOS[tipo].key;
+  return ITEMS.filter(i => (i.aplica[key]||[]).includes(cat));
+}
+function textoItem(it, tipo){ return (tipo==='est' && it.textoEst) ? it.textoEst : it.texto; }
+// En la heteroevaluación estudiantil no existe «No aplica» (art. 106B, num. 1)
+function admiteNA(it, tipo){ return tipo!=='est' && it.na; }
+
+/* ================= Cálculo (art. 106D) ================= */
+// respuestas: lista de objetos {code: 'S'|'CS'|...|'NA'}
+function itemPromedios(items, listas){
+  const r = {};
+  for(const it of items){
+    const vals = listas.map(a=>a[it.code]).filter(k=>k && k!=='NA').map(k=>OV[k].v);
+    r[it.code] = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
+  }
+  return r;
+}
+function puntajeDesdeItems(items, prom){
+  let sw=0, s=0;
+  for(const it of items){ if(prom[it.code]===null||prom[it.code]===undefined) continue; sw+=it.peso; s+=it.peso*prom[it.code]; }
+  return sw ? s/sw : null;
+}
+function puntajeNuevo(items, ans){ return puntajeDesdeItems(items, itemPromedios(items,[ans])); }
+// Sistema anterior (Acuerdo 015 de 2022): Nunca=1 … Siempre=5; Σ valores ÷ (5 × respondidas)
+function puntajeAnterior(items, ans){
+  let s=0,n=0;
+  for(const it of items){ const k=ans[it.code]; if(!k||k==='NA') continue; s+=OV[k].va; n++; }
+  return n ? 100*s/(5*n) : null;
+}
+
+/* ================= Generador pseudoaleatorio con semilla ================= */
+function rng(seed){ let x = seed>>>0 || 1; return ()=>{ x^=x<<13; x>>>=0; x^=x>>17; x^=x<<5; x>>>=0; return x/4294967296; }; }
+function hashStr(s){ let h=2166136261; for(const c of s){ h^=c.charCodeAt(0); h=Math.imul(h,16777619);} return h>>>0; }
+function nivel(r, media, disp){ // media y resultado en índice 0..4
+  const u = (r()+r()+r()-1.5)*disp*1.6;
+  return Math.max(0, Math.min(4, Math.round(media+u)));
+}
+
+/* ================= Profesores ficticios ================= */
+const CAMPOS_AFINES = {'Matemáticas':['Estadística'], 'Estadística':['Matemáticas'], 'Pedagogía':['Lenguaje']};
+const PLAN_POR_CAT = { // actividades complementarias o dependientes de asignación registradas en la planeación
+  Auxiliar:['F11b','F12b','F13a'],
+  Asistente:['F11a','F11b','F12b','F7','F10'],
+  Asociado:['F11a','F11b','F12b','F12c','F7','F8','F9'],
+  Titular:['F11a','F11b','F12b','F12c','F4a','F4b','F6','F7','F8','F10']};
+const PROFES = [
+ {id:'P01', nombre:'Docente de prueba 01', cat:'Auxiliar',  vinc:'Planta',    campo:'Matemáticas', perfil:'alto'},
+ {id:'P02', nombre:'Docente de prueba 02', cat:'Auxiliar',  vinc:'Ocasional', campo:'Matemáticas', perfil:'inflado'},
+ {id:'P03', nombre:'Docente de prueba 03', cat:'Asistente', vinc:'Planta',    campo:'Matemáticas', perfil:'critico'},
+ {id:'P04', nombre:'Docente de prueba 04', cat:'Asociado',  vinc:'Planta',    campo:'Matemáticas', perfil:'estbajo'},
+ {id:'P05', nombre:'Docente de prueba 05', cat:'Titular',   vinc:'Planta',    campo:'Matemáticas', perfil:'alto'},
+ {id:'P06', nombre:'Docente de prueba 06', cat:'Auxiliar',  vinc:'Ocasional', campo:'Matemáticas', perfil:'sinauto'},
+ {id:'P07', nombre:'Docente de prueba 07', cat:'Auxiliar',  vinc:'Planta',    campo:'Matemáticas', perfil:'medio'},
+ {id:'P08', nombre:'Docente de prueba 08', cat:'Asistente', vinc:'Ocasional', campo:'Matemáticas', perfil:'medio'},
+ {id:'P09', nombre:'Docente de prueba 09', cat:'Asistente', vinc:'Planta',    campo:'Estadística', perfil:'bueno'},
+ {id:'P10', nombre:'Docente de prueba 10', cat:'Titular',   vinc:'Planta',    campo:'Estadística', perfil:'bueno'},
+ {id:'P11', nombre:'Docente de prueba 11', cat:'Auxiliar',  vinc:'Planta',    campo:'Pedagogía',   perfil:'sincoe'},
+ {id:'P12', nombre:'Docente de prueba 12', cat:'Asistente', vinc:'Ocasional', campo:'Matemáticas', perfil:'medio'}];
+PROFES.forEach((p,i)=>{ p.doc='0000-'+String(1001+i); p.plan=PLAN_POR_CAT[p.cat]; p.facultad=FACULTAD;
+  p.grupos=[{id:'G1', asig:'Asignatura de prueba '+(i+1)+'A', matric:28+(i*3)%12},{id:'G2', asig:'Asignatura de prueba '+(i+1)+'B', matric:12+(i*5)%9}]; });
+const PF = Object.fromEntries(PROFES.map(p=>[p.id,p]));
+const PERFILES = { // media (0=Nunca … 4=Siempre) por instrumento y ajustes por ítem
+  alto:   {desc:'Desempeño alto y consistente', auto:3.9, coe:3.75, adm:3.7, est:3.65, disp:0.35},
+  inflado:{desc:'Autoevaluación y coevaluación altas; estudiantes y directivos más bajos', auto:4, coe:3.95, adm:2.9, est:2.85, disp:0.45},
+  critico:{desc:'Promedio alto, pero incumple la puntualidad (ítem crítico)', auto:3.9, coe:3.7, adm:3.75, est:3.7, disp:0.3, items:{est:{E12a:1.6}, coe:{E12a:2}}},
+  estbajo:{desc:'Los estudiantes reportan un desempeño bajo', auto:3.9, coe:3.6, adm:3.3, est:1.9, disp:0.5},
+  sinauto:{desc:'No diligenció la autoevaluación', auto:null, coe:3.4, adm:3.3, est:3.2, disp:0.5},
+  sincoe: {desc:'Sin colegas habilitados del mismo campo y vinculación', auto:3.8, coe:3.5, adm:3.4, est:3.35, disp:0.45},
+  medio:  {desc:'Desempeño intermedio', auto:3.85, coe:3.4, adm:3.1, est:3.05, disp:0.55},
+  bueno:  {desc:'Desempeño bueno', auto:3.85, coe:3.55, adm:3.45, est:3.35, disp:0.45}};
+
+/* ================= Designación de coevaluadores (art. 102A y art. décimo primero CA) ================= */
+function designar(){
+  const carga = {}; const des = {};
+  const rangoCat = c => CATS.indexOf(c);
+  for(const p of PROFES){
+    const cands = [];
+    for(const q of PROFES){
+      if(q.id===p.id || q.vinc!==p.vinc) continue;
+      let orden=null, razon='';
+      if(q.campo===p.campo && q.cat===p.cat){orden=1; razon='Mismo campo, vinculación y categoría';}
+      else if(q.campo===p.campo && rangoCat(q.cat)>rangoCat(p.cat)){orden=2; razon='Mismo campo y vinculación; categoría superior';}
+      else if((CAMPOS_AFINES[p.campo]||[]).includes(q.campo) && rangoCat(q.cat)>=rangoCat(p.cat)){orden=3; razon='Campo afín, misma vinculación';}
+      if(orden) cands.push({id:q.id, orden, razon});
+    }
+    cands.sort((a,b)=>a.orden-b.orden || a.id.localeCompare(b.id));
+    des[p.id] = {cands, asignados:[]};
+  }
+  // asignación: hasta 2 por evaluado; máx. 4 a cargo; se evita la evaluación mutua cuando hay alternativa
+  for(const p of PROFES){
+    const d = des[p.id];
+    const libres = d.cands.filter(c=>(carga[c.id]||0)<4);
+    const sinMutua = libres.filter(c=>!(des[c.id]?.asignados||[]).some(a=>a.id===p.id));
+    const lista = [...sinMutua, ...libres.filter(c=>!sinMutua.includes(c))];
+    for(const c of lista){ if(d.asignados.length>=2) break; d.asignados.push({...c, mutua: !sinMutua.includes(c)}); carga[c.id]=(carga[c.id]||0)+1; }
+  }
+  return {des, carga};
+}
+
+/* ================= Simulación de datos iniciales ================= */
+function simularRespuestas(p, tipo, sem, mediaOverride){
+  const per = PERFILES[p.perfil]; const r = rng(hashStr(p.id+tipo+sem));
+  const media = mediaOverride ?? per[tipo];
+  const ans = {};
+  for(const it of instrumento(tipo, p.cat)){
+    if(admiteNA(it,tipo) && !p.plan.includes(it.code)){ ans[it.code]='NA'; continue; }
+    const m = per.items?.[tipo]?.[it.code] ?? media;
+    ans[it.code] = OPC[nivel(r, m, per.disp)].k;
+  }
+  return ans;
+}
+function textoComp(p, c, bueno){
+  return bueno ? `En ${c.toLowerCase()} se evidencia preparación y cumplimiento de lo planeado en el periodo.`
+               : `En ${c.toLowerCase()} conviene fortalecer el seguimiento de los compromisos registrados en la planeación.`;
+}
+function estadoInicial(){
+  const st = {auto:{}, coe:{}, adm:{}, est:{}, version:5};
+  const {des} = designar(); st.designacion = des;
+  for(const p of PROFES){
+    const per = PERFILES[p.perfil];
+    // Autoevaluación
+    if(per.auto===null) st.auto[p.id] = {estado:'PENDIENTE', ans:{}, soportes:{}};
+    else { const ans = simularRespuestas(p,'auto','a'); const sop={};
+      for(const it of instrumento('auto',p.cat)) if(it.soporte && ['S','CS'].includes(ans[it.code])) sop[it.code]='Soporte de prueba: '+it.soporte.toLowerCase();
+      st.auto[p.id] = {estado:'FINALIZADO', ans, soportes:sop}; }
+    // Coevaluación
+    for(const c of des[p.id].asignados){
+      const key = p.id+'|'+c.id;
+      const ans = simularRespuestas(p,'coe','c'+c.id);
+      const sinObs = p.perfil==='sincoe';
+      st.coe[key] = {estado: sinObs?'SIN OBSERVACIÓN':'FINALIZADO', ans: sinObs?{}:ans,
+        obs: sinObs?null:{fecha:'2027-03-0'+(2+Object.keys(st.coe).length%7), tipo:'Clase', asig:p.grupos[0].asig, dur:'90 min', aspectos:'Se observó una sesión completa de clase.'},
+        dialogo: sinObs?null:{fecha:'2027-03-1'+(Object.keys(st.coe).length%9), evid:'Programa de la asignatura, evaluaciones aplicadas y registro de asesorías.', fort:'', asp:'', comp:'Revisar el cronograma de entrega de calificaciones.', coment:''},
+        fort:Object.fromEntries(COMPS.map(c2=>[c2,textoComp(p,c2,true)])), aspm:Object.fromEntries(COMPS.map(c2=>[c2,textoComp(p,c2,false)])), just:{}};
+    }
+    // Heteroevaluación administrativa: director de programa y decano
+    for(const ev of ['director','decano']){
+      const ans = simularRespuestas(p,'adm',ev);
+      st.adm[p.id+'|'+ev] = {estado:'FINALIZADO', ans, fort:Object.fromEntries(COMPS.map(c2=>[c2,textoComp(p,c2,true)])), aspm:Object.fromEntries(COMPS.map(c2=>[c2,textoComp(p,c2,false)])), just:{}};
+      completarJust(st.adm[p.id+'|'+ev], instrumento('adm',p.cat));
+    }
+    for(const c of des[p.id].asignados){ const e=st.coe[p.id+'|'+c.id]; if(e.estado==='FINALIZADO') completarJust(e, instrumento('coe',p.cat)); }
+    // Heteroevaluación estudiantil: dos grupos, dos momentos
+    st.est[p.id] = {};
+    p.grupos.forEach((g,gi)=>{
+      st.est[p.id][g.id] = {};
+      for(const m of ['m1','m2']){
+        const r = rng(hashStr(p.id+g.id+m));
+        const part = gi===1 && (p.id==='P07'||p.id==='P09') ? 0.25 : 0.45 + r()*0.3; // algunos grupos no alcanzan el 30 %
+        const n = Math.max(3, Math.round(g.matric*part));
+        const forms = [];
+        for(let k=0;k<n;k++){
+          const a = simularRespuestas(p,'est',g.id+m+k, PERFILES[p.perfil].est + (r()-0.5)*0.6);
+          forms.push(a);
+        }
+        // formularios en línea recta (todo «Siempre»): se registran pero no se computan (art. 106F, num. 3)
+        const rectas = 1 + Math.floor(r()*2);
+        for(let k=0;k<rectas;k++){ const a={}; instrumento('est',p.cat).forEach(it=>a[it.code]='S'); forms.push(a); }
+        st.est[p.id][g.id][m] = forms;
+      }
+    });
+  }
+  // Coevaluación pendiente para probar el flujo completo (observación → diálogo → instrumento)
+  const kp='P07|P04'; if(st.coe[kp]) Object.assign(st.coe[kp], {estado:'PENDIENTE', ans:{}, obs:null, dialogo:null, fort:{}, aspm:{}, just:{}});
+  return st;
+}
+function completarJust(e, items){
+  for(const it of items){
+    if(it.clase==='Crítico' && ['N','CN'].includes(e.ans[it.code])) e.just[it.code] = 'Se verificó en el registro del programa que la conducta se presentó pocas veces.';
+  }
+  const resp = items.filter(i=>e.ans[i.code]&&e.ans[i.code]!=='NA');
+  if(resp.length && resp.every(i=>e.ans[i.code]==='S')) e.just.__todo = 'Las evidencias revisadas respaldan el cumplimiento pleno en todos los aspectos.';
+}
+
+/* ================= Estado y almacenamiento ================= */
+const LS = 'prototipo_evaluacion_desempeno_v5';
+let ST;
+try { ST = JSON.parse(localStorage.getItem(LS)); } catch(e){ ST=null; }
+if(!ST || ST.version!==5){ ST = estadoInicial(); guardar(); }
+function guardar(){ try{ localStorage.setItem(LS, JSON.stringify(ST)); }catch(e){} }
+function reiniciar(){ if(confirm('¿Reiniciar todos los datos de prueba? Se perderán las respuestas que hayas registrado.')){ ST=estadoInicial(); guardar(); ir(location.hash||'#inicio'); } }
+
+/* ================= Validez estudiantil (art. 106F) ================= */
+function evaluarFormEst(items, a){
+  const resp = items.filter(i=>a[i.code]);
+  const sinResp = items.length - resp.length;
+  if(sinResp > 0.2*items.length) return {valido:false, motivo:'Más del 20 % de los ítems sin responder'};
+  const vals = new Set(resp.map(i=>a[i.code]));
+  if(resp.length===items.length && vals.size===1) return {valido:false, motivo:'Misma respuesta en todos los ítems'};
+  return {valido:true};
+}
+function calcEst(p){
+  const items = instrumento('est', p.cat);
+  const momentos = {}; const todasValidas=[]; const todas=[]; const detalle=[];
+  for(const m of ['m1','m2']){
+    const grupos = []; let pool=[], poolMatric=0, poolNombres=[];
+    for(const g of p.grupos){
+      const forms = ST.est[p.id]?.[g.id]?.[m] || [];
+      todas.push(...forms);
+      const ev = forms.map(f=>evaluarFormEst(items,f));
+      const val = forms.filter((f,i)=>ev[i].valido);
+      const excl = forms.length - val.length;
+      const ok = val.length>=5 && val.length >= 0.3*g.matric;
+      detalle.push({m, g, total:forms.length, validas:val.length, excl, part: forms.length/g.matric, ok});
+      if(ok) grupos.push({nombre:g.id, forms:val});
+      else { pool.push(...val); poolMatric+=g.matric; poolNombres.push(g.id); }
+    }
+    if(pool.length && pool.length>=5 && pool.length>=0.3*poolMatric) grupos.push({nombre:'Agregado '+poolNombres.join('+'), forms:pool, agregado:true});
+    if(grupos.length){
+      let sw=0, s=0; const comps=[];
+      for(const g of grupos){ const sc = puntajeDesdeItems(items, itemPromedios(items, g.forms)); sw+=g.forms.length; s+=sc*g.forms.length; comps.push({...g, sc}); todasValidas.push(...g.forms); }
+      momentos[m] = {sc: s/sw, grupos:comps};
+    }
+  }
+  const ms = Object.values(momentos);
+  const sc = ms.length ? ms.reduce((a,b)=>a+b.sc,0)/ms.length : null;
+  const prom = itemPromedios(items, todasValidas);
+  // anterior: todos los formularios, sin reglas de validez
+  let ant=null; if(todas.length){ const xs=todas.map(f=>puntajeAnterior(items,f)).filter(x=>x!==null); ant = xs.reduce((a,b)=>a+b,0)/xs.length; }
+  return {sc, prom, ant, momentos, detalle, nValidas:todasValidas.length, nTotal:todas.length, items};
+}
+
+/* ================= Resultado global (arts. 102B, 102C, 106, 106D, 106E, 106I) ================= */
+function calcProfesor(p){
+  const R = {p, inst:{}, notas:[]};
+  // Autoevaluación
+  const a = ST.auto[p.id]; const itA = instrumento('auto',p.cat);
+  if(a && a.estado==='FINALIZADO') R.inst.auto = {sc:puntajeNuevo(itA,a.ans), ant:puntajeAnterior(itA,a.ans), prom:itemPromedios(itA,[a.ans]), items:itA, n:1};
+  else { R.inst.auto = {sc:0, ant:0, items:itA, cero:true, prom:{}}; R.notas.push('Autoevaluación no diligenciada: se califica con cero (art. 102B, num. 1).'); }
+  // Coevaluación
+  const itC = instrumento('coe',p.cat);
+  const coes = (ST.designacion[p.id]?.asignados||[]).map(c=>ST.coe[p.id+'|'+c.id]).filter(e=>e && e.estado==='FINALIZADO' && e.obs && e.dialogo);
+  if(coes.length) R.inst.coe = {sc: coes.map(e=>puntajeNuevo(itC,e.ans)).reduce((x,y)=>x+y,0)/coes.length, ant: coes.map(e=>puntajeAnterior(itC,e.ans)).reduce((x,y)=>x+y,0)/coes.length, prom:itemPromedios(itC, coes.map(e=>e.ans)), items:itC, n:coes.length};
+  else R.inst.coe = {sc:null, ant:null, items:itC, falta:true, prom:{}};
+  // Heteroevaluación administrativa
+  const itD = instrumento('adm',p.cat);
+  const adms = ['director','decano'].map(ev=>ST.adm[p.id+'|'+ev]).filter(e=>e && e.estado==='FINALIZADO');
+  if(adms.length) R.inst.adm = {sc: adms.map(e=>puntajeNuevo(itD,e.ans)).reduce((x,y)=>x+y,0)/adms.length, ant: adms.map(e=>puntajeAnterior(itD,e.ans)).reduce((x,y)=>x+y,0)/adms.length, prom:itemPromedios(itD, adms.map(e=>e.ans)), items:itD, n:adms.length};
+  else R.inst.adm = {sc:null, ant:null, items:itD, falta:true, prom:{}};
+  // Heteroevaluación estudiantil
+  const E = calcEst(p); R.estDet = E;
+  R.inst.est = E.sc===null ? {sc:null, ant:E.ant, items:E.items, falta:true, prom:{}} : {sc:E.sc, ant:E.ant, prom:E.prom, items:E.items, n:E.nValidas};
+  // Pesos y redistribución (art. 102C)
+  const faltan = ['coe','adm','est'].filter(t=>R.inst[t].falta);
+  const pesos = {}; ORDEN_T.forEach(t=>pesos[t]=TIPOS[t].peso);
+  if(faltan.length>=2){ R.incompleta = true; R.notas.push('Faltan dos o más instrumentos distintos de la autoevaluación: «evaluación incompleta no imputable al profesor» (art. 102C, num. 3).'); }
+  else if(faltan.length===1){
+    const f = faltan[0]; const resto = ['coe','adm','est'].filter(t=>t!==f); const base = resto.reduce((s,t)=>s+TIPOS[t].peso,0);
+    resto.forEach(t=> pesos[t] = TIPOS[t].peso + TIPOS[f].peso*TIPOS[t].peso/base); pesos[f]=0;
+    R.notas.push(`No se recibió la ${TIPOS[f].nombre.toLowerCase()} por causa no imputable al profesor. Su peso (${TIPOS[f].peso} %) se distribuye entre ${resto.map(t=>TIPOS[t].sigla).join(' y ')} en proporción a sus pesos, sin incluir la autoevaluación (art. 102C, num. 2).`);
+  }
+  R.pesos = pesos;
+  let g=0; for(const t of ORDEN_T){ const x=R.inst[t]; x.sc = x.sc===null?null:trunc2(x.sc); x.aporte = x.sc===null?0:trunc2(x.sc*pesos[t]/100); g+=x.aporte; }
+  R.global = trunc2(g);
+  // Categoría y reglas del art. 106E
+  R.catBase = categoria(R.global); R.cat = R.catBase; R.reglas=[];
+  const criticosBajos = [];
+  for(const t of ['est','adm','coe']){ const x=R.inst[t]; if(x.falta) continue; for(const it of x.items){ if(it.clase==='Crítico' && x.prom[it.code]!==null && x.prom[it.code]!==undefined && x.prom[it.code]<75) criticosBajos.push({t,it,s:x.prom[it.code]}); } }
+  R.criticosBajos = criticosBajos;
+  if(R.cat==='Excelente'){
+    const motivos=[];
+    for(const t of ['est','adm']){ const x=R.inst[t]; if(!x.falta && x.sc<85) motivos.push(`${TIPOS[t].sigla} = ${fmt(x.sc)} (menor que 85)`); }
+    if(criticosBajos.length) motivos.push(`ítem crítico por debajo de 75: ${criticosBajos.map(c=>c.it.code+' en '+TIPOS[c.t].sigla+' ('+fmt(c.s)+')').join(', ')}`);
+    if(motivos.length){ R.cat='Sobresaliente'; R.reglas.push('Regla 1 (art. 106E, num. 1): no alcanza Excelente porque '+motivos.join('; ')+'. Queda en Sobresaliente.'); }
+  }
+  const bajo60 = ['est','adm'].filter(t=>!R.inst[t].falta && R.inst[t].sc<60);
+  if(bajo60.length && ['Excelente','Sobresaliente','Bueno'].includes(R.cat)){
+    R.reglas.push(`Regla 2 (art. 106E, num. 2): ${bajo60.map(t=>TIPOS[t].sigla+' = '+fmt(R.inst[t].sc)).join(' y ')} es inferior a 60; la categoría no puede ser superior a Aceptable.`);
+    R.cat='Aceptable';
+  }
+  if(R.incompleta){ R.cat='Evaluación incompleta'; }
+  // Sistema anterior
+  let ga=0; for(const t of ORDEN_T){ const x=R.inst[t]; x.aporteAnt = x.ant===null||x.ant===undefined?0:trunc2(x.ant*TIPOS[t].pesoAnt/100); ga+=x.aporteAnt; }
+  R.globalAnt = trunc2(ga); R.catAnt = categoria(R.globalAnt);
+  // Acción de cualificación (art. 106I)
+  const motAcc=[];
+  if(R.cat==='Aceptable') motAcc.push('resultado global Aceptable');
+  if(criticosBajos.length) motAcc.push('ítem crítico con puntaje inferior a 75');
+  const bajo60it=[]; for(const t of ['est','adm','coe']){ const x=R.inst[t]; if(x.falta) continue; for(const it of x.items){ const s=x.prom[it.code]; if(s!==null&&s!==undefined&&s<60) bajo60it.push(it.code+' ('+TIPOS[t].sigla+')'); } }
+  if(bajo60it.length) motAcc.push('ítems con puntaje inferior a 60: '+[...new Set(bajo60it)].join(', '));
+  R.accion = R.cat==='Insuficiente' ? 'Plan de fortalecimiento (arts. noveno a duodécimo del Acuerdo 015 de 2022).' : motAcc.length ? 'Acción de cualificación concertada con el director de programa, máximo un semestre, por: '+motAcc.join('; ')+'.' : null;
+  return R;
+}
+
+/* ================= Navegación ================= */
+const MENU = [
+  ['inicio','Inicio'],['sep','Instrumentos'],['auto','Autoevaluación'],['coe','Coevaluación'],['adm','Heteroevaluación Administrativa'],['est','Heteroevaluación Estudiantil'],
+  ['sep','Resultados'],['resultados','Resultados por profesor'],['consolidado','Consolidado y comparación'],['sep','Pruebas'],['casos','Casos: 16 instrumentos'],['reglas','Reglas de la propuesta']];
+function pintarNav(act){
+  document.getElementById('nav').innerHTML = MENU.map(([k,t])=> k==='sep' ? `<div class="sep">${t}</div>` : `<a class="${k===act?'act':''}" href="#${k}">${t}</a>`).join('');
+}
+function ir(h){
+  const [ruta, ...args] = (h||'#inicio').slice(1).split('/');
+  pintarNav(ruta);
+  const M = document.getElementById('main');
+  const V = VISTAS[ruta] || VISTAS.inicio;
+  M.innerHTML = ''; V(M, ...args.map(decodeURIComponent)); window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', ()=>ir(location.hash));
+const titulo = (t, crumb) => `<h2 class="pt">${t}</h2><div class="crumb">${crumb||''}</div>`;
+const pillEstado = e => `<span class="pill ${e==='FINALIZADO'?'p-fin':e==='PENDIENTE'||e==='EN CURSO'?'p-pen':'p-no'}">${esc(e)}</span>`;
+
+/* ================= Componente: formulario de instrumento ================= */
+// cfg: {tipo, cat, ans, plan, editable, mostrarClase, onChange, errores:Set}
+function htmlInstrumento(cfg){
+  const items = instrumento(cfg.tipo, cfg.cat);
+  const conNA = cfg.tipo!=='est';
+  let h = `<table class="inst"><thead><tr><th class="c">Cód.</th><th>Pregunta</th>${OPC.map(o=>`<th class="c">${o.t}</th>`).join('')}${conNA?'<th class="c">No aplica</th>':''}</tr></thead><tbody>`;
+  for(const comp of COMPS){
+    const its = items.filter(i=>i.comp===comp); if(!its.length) continue;
+    h += `<tr class="comp"><td colspan="${conNA?8:7}">${comp.toUpperCase()} · ${its.length} preguntas</td></tr>`;
+    for(const it of its){
+      const v = cfg.ans[it.code];
+      const naOK = admiteNA(it,cfg.tipo);
+      const enPlan = cfg.plan && cfg.plan.includes(it.code);
+      const naDis = !naOK || (cfg.tipo!=='est' && naOK && enPlan && cfg.validarPlan);
+      const err = cfg.errores && cfg.errores.has(it.code);
+      h += `<tr class="${err?'err':''}"><td class="cod">${it.code}</td><td>${cfg.mostrarClase?`<span class="cl cl-${it.clase}">${it.clase.toUpperCase()} · PESO ${it.peso}</span>`:''}${esc(textoItem(it,cfg.tipo))}`;
+      if(cfg.mostrarClase && cfg.validarPlan && naOK && cfg.tipo!=='est') h += `<div class="sub">${enPlan ? 'Actividad registrada en la planeación: «No aplica» no está disponible.' : 'Admite «No aplica» si la actividad no está en la planeación.'}</div>`;
+      if(cfg.tipo==='auto' && it.soporte && ['S','CS'].includes(v)) h += `<div class="sub">Soporte requerido: ${esc(it.soporte)}<input type="text" data-sop="${it.code}" placeholder="Describa el soporte o el registro donde se verifica" value="${esc(cfg.soportes?.[it.code]||'')}" ${cfg.editable?'':'disabled'}></div>`;
+      if((cfg.tipo==='coe'||cfg.tipo==='adm') && it.clase==='Crítico' && ['N','CN'].includes(v)) h += `<div class="sub">Justificación obligatoria (ítem crítico con «${OV[v].t}»):<input type="text" data-just="${it.code}" value="${esc(cfg.just?.[it.code]||'')}" ${cfg.editable?'':'disabled'}></div>`;
+      h += `</td>`;
+      for(const o of OPC) h += `<td class="op"><input type="radio" name="r_${it.code}" value="${o.k}" ${v===o.k?'checked':''} ${cfg.editable?'':'disabled'}></td>`;
+      if(conNA) h += `<td class="op ${naDis?'dis':''}">${naOK?`<input type="radio" name="r_${it.code}" value="NA" ${v==='NA'?'checked':''} ${cfg.editable&&!naDis?'':'disabled'}>`:'<span class="mut small">—</span>'}</td>`;
+      h += `</tr>`;
+    }
+  }
+  return h + '</tbody></table>';
+}
+function leyendaEscala(){
+  return `<div class="leyenda">${OPC.map(o=>`<div><b>${o.t} · ${o.v}</b>${o.def}</div>`).join('')}</div>
+  <div class="small mut">Las opciones aparecen siempre de «Nunca» a «Siempre» y ninguna viene marcada (art. 106A). «No aplica» significa que la actividad no hizo parte de la labor asignada en la planeación aprobada; no se ofrece en los ítems críticos ni en la heteroevaluación estudiantil (art. 106B).</div>`;
+}
+function encabezado(p, extra){
+  return `<div class="form-head"><div class="n">${p.doc} - ${esc(p.nombre).toUpperCase()}</div><div>${p.facultad.toUpperCase()} · Campo de formación: ${esc(p.campo)}</div><div><b>${p.cat.toUpperCase()}</b> · ${p.vinc}</div><div>${PERIODO}</div>${extra||''}</div>`;
+}
+function resumenComponentes(items, listas, tipo){
+  const conNA = tipo!=='est';
+  let h = `<table><thead><tr><th>Componente</th><th class="c">N.º de preguntas</th>${OPC.map(o=>`<th class="c">${o.t}</th>`).join('')}${conNA?'<th class="c">No aplica</th>':''}</tr></thead><tbody>`;
+  let tot=0;
+  for(const comp of COMPS){
+    const its = items.filter(i=>i.comp===comp); if(!its.length) continue; tot+=its.length;
+    const cuenta = {}; let n=0;
+    for(const a of listas) for(const it of its){ const k=a[it.code]; if(k){cuenta[k]=(cuenta[k]||0)+1; n++;} }
+    const pc = k => n&&cuenta[k] ? Math.round(100*cuenta[k]/n)+'%' : '-';
+    h += `<tr><td>${comp.toUpperCase()}</td><td class="c">${its.length}</td>${OPC.map(o=>`<td class="c">${pc(o.k)}</td>`).join('')}${conNA?`<td class="c">${pc('NA')}</td>`:''}</tr>`;
+  }
+  return h + `<tr><td></td><td class="c"><b>${tot}</b></td><td colspan="6"></td></tr></tbody></table>`;
+}
+function panelPuntaje(tipo, sc, ant, nota){
+  const t = TIPOS[tipo];
+  return `<div class="cmp">
+    <div class="ant"><div class="t">Sistema actual (Acuerdo 015/2022)</div><div class="v">${t.sigla} = ${ant===null||ant===undefined?'—':fmt(ant*t.pesoAnt/100)+' %'}</div><div class="small mut">${ant===null||ant===undefined?'':fmt(ant)+' % del máximo'} · valor máximo ${t.pesoAnt} %</div></div>
+    <div class="nue"><div class="t">Propuesta</div><div class="v">${sc===null||sc===undefined?'—':fmt(sc)+' / 100'}</div><div class="small mut">${t.sigla} = ${sc===null||sc===undefined?'—':fmt(sc*t.peso/100)} · valor máximo ${t.peso}</div></div>
+  </div>${nota?`<div class="small mut" style="margin-top:6px">${nota}</div>`:''}`;
+}
+function enlazarRadios(cont, ans, onChange){
+  cont.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',e=>{ ans[e.target.name.slice(2)] = e.target.value; onChange(); }));
+}
+
+/* ================= Vistas ================= */
+const VISTAS = {};
+VISTAS.inicio = M => {
+  const res = PROFES.map(calcProfesor);
+  const cnt = (arr,k)=>arr.filter(x=>x===k).length;
+  M.innerHTML = titulo('Evaluación del desempeño profesoral', 'Prototipo de pruebas de la propuesta de ajuste') + `
+  <div class="msg warn"><b>Prototipo para pruebas.</b> Reproduce el aplicativo con las reglas de los proyectos de acuerdo (Consejo Académico v3 y Consejo Superior v4). Todos los profesores, documentos, grupos y respuestas son ficticios. Los datos se guardan solo en este navegador.</div>
+  <div class="grid4">
+    <div class="kpi"><div class="k">Profesores de prueba</div><div class="v">${PROFES.length}</div><div class="s">4 categorías · planta y ocasionales</div></div>
+    <div class="kpi"><div class="k">Instrumentos</div><div class="v">16</div><div class="s">4 tipos × 4 categorías</div></div>
+    <div class="kpi"><div class="k">Excelente (propuesta)</div><div class="v">${cnt(res.map(r=>r.cat),'Excelente')} de ${PROFES.length}</div><div class="s">Sistema actual: ${cnt(res.map(r=>r.catAnt),'Excelente')} de ${PROFES.length}</div></div>
+    <div class="kpi"><div class="k">Con acción de cualificación</div><div class="v">${res.filter(r=>r.accion).length}</div><div class="s">art. 106I</div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Cómo usar el prototipo</h3>
+  <ol style="margin:0;padding-left:20px;line-height:1.7">
+   <li><a class="lk" href="#auto">Autoevaluación</a>, <a class="lk" href="#coe">Coevaluación</a>, <a class="lk" href="#adm">Heteroevaluación Administrativa</a> y <a class="lk" href="#est">Heteroevaluación Estudiantil</a>: listas de profesores como en el aplicativo; cada formulario se puede abrir, modificar y enviar. El sistema aplica las validaciones de la propuesta.</li>
+   <li><a class="lk" href="#resultados">Resultados por profesor</a>: cálculo completo con pesos, redistribución, reglas de categoría, semáforo por ítem y comparación con el sistema actual.</li>
+   <li><a class="lk" href="#casos">Casos: 16 instrumentos</a>: un caso por instrumento y categoría con las mismas respuestas calculadas con el sistema actual y con la propuesta. Las respuestas se pueden cambiar.</li>
+   <li><a class="lk" href="#reglas">Reglas de la propuesta</a>: escala, pesos, clases de ítems, «No aplica» y categorías.</li>
+  </ol></div>
+  <div class="card"><h3>Perfiles de prueba</h3><table><thead><tr><th>Profesor</th><th>Categoría</th><th>Vinculación</th><th>Campo</th><th>Situación que prueba</th><th class="r">Global propuesta</th><th>Categoría</th><th class="r">Sistema actual</th></tr></thead><tbody>
+  ${res.map(r=>`<tr><td><a class="lk" href="#resultados/${r.p.id}">${r.p.nombre}</a></td><td>${r.p.cat}</td><td>${r.p.vinc}</td><td>${r.p.campo}</td><td class="small">${PERFILES[r.p.perfil].desc}</td><td class="r">${R_fmtGlobal(r)}</td><td class="cat cat-${r.cat}">${r.cat}</td><td class="r small">${fmt(r.globalAnt)} · <span class="cat cat-${r.catAnt}">${r.catAnt}</span></td></tr>`).join('')}
+  </tbody></table></div>`;
+};
+const R_fmtGlobal = r => r.incompleta ? '—' : fmt(r.global);
+
+function listaProfes(M, tipo, cols){
+  const t = TIPOS[tipo];
+  M.innerHTML = titulo(t.nombre+' Profesoral', t.nombre+' \\') + `<div class="card"><div class="small mut" style="margin-bottom:8px">Periodo: ${PERIODO} · ${FACULTAD}</div>
+  <table><thead><tr><th>Documento</th><th>Profesor</th><th>Tipo vinculación</th><th>Categoría</th><th>Campo</th>${cols.head}</tr></thead><tbody>
+  ${PROFES.map(p=>`<tr><td>${p.doc}</td><td>${p.nombre}</td><td>${p.vinc.toUpperCase()}</td><td>${p.cat.toUpperCase()}</td><td>${p.campo}</td>${cols.fila(p)}</tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+/* ---------- Autoevaluación ---------- */
+VISTAS.auto = (M, pid) => {
+  if(pid) return formAuto(M, PF[pid]);
+  listaProfes(M,'auto',{head:'<th>Estado</th><th class="r">POA propuesta (máx. 10)</th><th class="r">POA actual (máx. 20)</th><th></th>', fila:p=>{
+    const a=ST.auto[p.id]; const it=instrumento('auto',p.cat);
+    const fin = a.estado==='FINALIZADO';
+    return `<td>${pillEstado(a.estado)}</td><td class="r">${fin?fmt(puntajeNuevo(it,a.ans)*0.10):'0,00'}</td><td class="r">${fin?fmt(puntajeAnterior(it,a.ans)*0.20)+' %':'—'}</td><td><a class="btn sm" href="#auto/${p.id}">${fin?'Ver / editar':'Diligenciar'}</a></td>`; }});
+};
+function formAuto(M, p){
+  const a = ST.auto[p.id]; const ans = {...a.ans}; const sop = {...(a.soportes||{})};
+  const items = instrumento('auto',p.cat);
+  let errores = new Set(), mostrar = true;
+  M.innerHTML = titulo('Autoevaluación', `<a class="lk" href="#auto">Autoevaluación Profesoral</a> \\ ${p.nombre}`) + encabezado(p) + `
+   <div class="card"><h3>Actividades registradas en la planeación aprobada</h3><div class="small">${p.plan.map(c=>`<span class="pill p-inf" title="${esc(IT[c]?.texto)}">${c}</span>`).join(' ')}</div>
+   <div class="small mut" style="margin-top:6px">Para estas actividades el sistema no permite marcar «No aplica». Una actividad asignada y no realizada se califica «Nunca» (art. 106B).</div></div>
+   <div class="card"><h3>Escala de respuesta</h3>${leyendaEscala()}</div>
+   <div class="card"><div class="toolbar"><label class="small"><input type="checkbox" id="chkClase" checked> Mostrar clase y peso de cada ítem (solo en el prototipo)</label></div><div id="resumen"></div><div id="inst"></div></div>
+   <div class="card"><h3>POA (Puntaje obtenido en la autoevaluación)</h3><div id="panel"></div><div id="val"></div>
+   <div class="toolbar" style="margin-top:10px"><button class="btn" id="enviar">Finalizar autoevaluación</button><button class="btn sec" id="limpiar">Limpiar respuestas</button><a class="btn sec" href="#auto">Atrás</a></div></div>`;
+  const pintar = () => {
+    document.getElementById('inst').innerHTML = htmlInstrumento({tipo:'auto', cat:p.cat, ans, plan:p.plan, validarPlan:true, editable:true, mostrarClase:mostrar, soportes:sop, errores});
+    document.getElementById('resumen').innerHTML = resumenComponentes(items,[ans],'auto');
+    enlazarRadios(document.getElementById('inst'), ans, pintar);
+    document.querySelectorAll('[data-sop]').forEach(i=>i.addEventListener('input',e=>sop[e.target.dataset.sop]=e.target.value));
+    document.getElementById('panel').innerHTML = panelPuntaje('auto', puntajeNuevo(items,ans), puntajeAnterior(items,ans));
+  };
+  pintar();
+  document.getElementById('chkClase').onchange = e=>{mostrar=e.target.checked; pintar();};
+  document.getElementById('limpiar').onclick = ()=>{ for(const k in ans) delete ans[k]; for(const k in sop) delete sop[k]; errores=new Set(); document.getElementById('val').innerHTML=''; pintar(); };
+  document.getElementById('enviar').onclick = ()=>{
+    const errs=[]; errores=new Set();
+    for(const it of items){
+      const v=ans[it.code];
+      if(!v){ errs.push(`${it.code}: sin respuesta.`); errores.add(it.code); continue; }
+      if(v==='NA' && p.plan.includes(it.code)){ errs.push(`${it.code}: la actividad está en la planeación; no puede marcarse «No aplica».`); errores.add(it.code); }
+      if(it.soporte && ['S','CS'].includes(v) && !(sop[it.code]||'').trim()){ errs.push(`${it.code}: la respuesta «${OV[v].t}» requiere soporte (art. 106G, num. 1).`); errores.add(it.code); }
+    }
+    const avisos = avisosNA(items, ans);
+    pintar();
+    const V = document.getElementById('val');
+    if(errs.length){ V.innerHTML = `<div class="msg bad"><b>No se puede finalizar:</b><ul>${errs.map(e=>`<li>${e}</li>`).join('')}</ul></div>`; return; }
+    ST.auto[p.id] = {estado:'FINALIZADO', ans:{...ans}, soportes:{...sop}}; guardar();
+    V.innerHTML = `<div class="msg ok">Autoevaluación finalizada y guardada. POA = ${fmt(puntajeNuevo(items,ans)*0.1)} de 10.</div>` + avisos;
+  };
+}
+function avisosNA(items, ans){
+  const av=[];
+  for(const comp of COMPS){ const its=items.filter(i=>i.comp===comp); if(!its.length) continue;
+    const na = its.filter(i=>ans[i.code]==='NA').length;
+    if(na > 0.4*its.length) av.push(`${comp}: ${na} de ${its.length} ítems con «No aplica» (más del 40 %). El secretario académico verificará el caso antes de consolidar (art. 106B, num. 5).`); }
+  return av.length ? `<div class="msg warn">${av.join('<br>')}</div>` : '';
+}
+
+/* ---------- Coevaluación ---------- */
+VISTAS.coe = (M, pid, cid) => {
+  if(pid && cid) return formCoe(M, PF[pid], PF[cid]);
+  const D = ST.designacion;
+  const carga = {}; Object.values(D).forEach(d=>d.asignados.forEach(a=>carga[a.id]=(carga[a.id]||0)+1));
+  M.innerHTML = titulo('Coevaluación Profesoral', 'Coevaluación \\') + `
+  <div class="msg info">La coevaluación es un <b>diálogo académico entre pares</b> (art. 102A). Se designan colegas del <b>mismo campo de formación</b> y del <b>mismo tipo de vinculación</b>, preferiblemente de la <b>misma categoría</b>; si no los hay, de una categoría superior y, después, de un campo afín. Cada coevaluador registra una observación y un encuentro de diálogo antes de diligenciar el instrumento.</div>
+  <div class="card"><h3>1. Designación de coevaluadores</h3>
+  <table><thead><tr><th>Evaluado</th><th>Categoría · vinculación · campo</th><th>Coevaluadores designados</th><th>Criterio aplicado</th><th>Estado</th></tr></thead><tbody>
+  ${PROFES.map(p=>{ const d=D[p.id];
+    return `<tr><td>${p.nombre}</td><td class="small">${p.cat} · ${p.vinc} · ${p.campo}</td>
+    <td>${d.asignados.length? d.asignados.map(a=>`<div>${PF[a.id].nombre} <span class="mut small">(${PF[a.id].cat}, ${PF[a.id].campo})</span></div>`).join('') : '<span class="pill p-no">Sin colegas habilitados</span>'}</td>
+    <td class="small">${d.asignados.length? d.asignados.map(a=>`<div>${a.orden}. ${a.razon}${a.mutua?' · <span class="pill p-pen">evaluación mutua inevitable</span>':''}</div>`).join('') : 'No hay colegas del mismo campo o de un campo afín con la misma vinculación. Se aplica el art. 102C.'}${d.asignados.length===1?'<div class="pill p-pen">Solo un colega disponible</div>':''}</td>
+    <td>${d.asignados.length? d.asignados.map(a=>pillEstado(ST.coe[p.id+'|'+a.id]?.estado||'PENDIENTE')).join('<br>') : pillEstado('NO RECIBIDA')}</td></tr>`; }).join('')}
+  </tbody></table>
+  <div class="small mut" style="margin-top:6px">Límites verificados: máximo 4 coevaluaciones a cargo de cada profesor (carga máxima actual: ${Math.max(...Object.values(carga))}); dos coevaluadores por evaluado cuando hay colegas suficientes; se evita la evaluación mutua cuando existe alternativa.</div></div>
+  <div class="card"><h3>2. Coevaluaciones a cargo</h3><table><thead><tr><th>Coevaluador</th><th>Evaluado</th><th>Observación</th><th>Encuentro de diálogo</th><th>Estado</th><th class="r">Puntaje (0–100)</th><th></th></tr></thead><tbody>
+  ${Object.entries(ST.coe).map(([k,e])=>{ const [pid2,cid2]=k.split('|'); const p=PF[pid2];
+    return `<tr><td>${PF[cid2].nombre}</td><td>${p.nombre} <span class="small mut">(${p.cat})</span></td><td>${e.obs?esc(e.obs.fecha):'<span class="pill p-pen">Pendiente</span>'}</td><td>${e.dialogo?esc(e.dialogo.fecha):'<span class="pill p-pen">Pendiente</span>'}</td><td>${pillEstado(e.estado)}</td><td class="r">${e.estado==='FINALIZADO'?fmt(puntajeNuevo(instrumento('coe',p.cat),e.ans)):'—'}</td><td><a class="btn sm" href="#coe/${pid2}/${cid2}">Abrir</a></td></tr>`; }).join('')}
+  </tbody></table></div>`;
+};
+function formCoe(M, p, c){
+  const key = p.id+'|'+c.id; const e = ST.coe[key];
+  const ans = {...e.ans}; const fort={...e.fort}, aspm={...e.aspm}, just={...e.just};
+  let obs = e.obs ? {...e.obs} : {fecha:'', tipo:'Clase', asig:p.grupos[0].asig, dur:'', aspectos:''};
+  let dia = e.dialogo ? {...e.dialogo} : {fecha:'', evid:'', comp:'', coment:''};
+  const items = instrumento('coe',p.cat); let errores=new Set();
+  const paso = () => !e.obs ? 1 : !e.dialogo ? 2 : 3;
+  M.innerHTML = titulo('Coevaluación', `<a class="lk" href="#coe">Coevaluación</a> \\ ${c.nombre} evalúa a ${p.nombre}`) + encabezado(p, `<div class="small">Coevaluador: ${c.nombre} (${c.cat}, ${c.vinc}, ${c.campo})</div>`) + `
+  <div class="steps" id="steps"></div>
+  <div class="card"><h3>Paso 1 · Registro de la observación o de la revisión de evidencias</h3>
+   <div class="row"><div><label class="f">Fecha</label><input type="date" id="o_fecha" value="${esc(obs.fecha)}"></div>
+   <div><label class="f">Tipo de actividad</label><select id="o_tipo">${['Clase','Asesoría','Práctica','Revisión de evidencias'].map(x=>`<option ${obs.tipo===x?'selected':''}>${x}</option>`).join('')}</select></div>
+   <div><label class="f">Asignatura y grupo</label><input type="text" id="o_asig" value="${esc(obs.asig)}"></div><div><label class="f">Duración</label><input type="text" id="o_dur" value="${esc(obs.dur)}" placeholder="p. ej. 90 min"></div></div>
+   <label class="f">Aspectos observados</label><textarea id="o_asp">${esc(obs.aspectos)}</textarea>
+   <div class="small mut">La observación de clase se informa al profesor con al menos dos días hábiles de anticipación (art. décimo segundo CA).</div>
+   <div style="margin-top:8px"><button class="btn sm" id="g_obs">Registrar observación</button> <span id="m_obs"></span></div></div>
+  <div class="card" id="card_dia"><h3>Paso 2 · Encuentro de diálogo con el profesor evaluado</h3>
+   <div class="small mut">Se realiza después de la observación y antes de diligenciar el instrumento. Se revisan juntos las evidencias, las fortalezas y los aspectos por mejorar.</div>
+   <div class="row"><div><label class="f">Fecha del encuentro</label><input type="date" id="d_fecha" value="${esc(dia.fecha)}"></div><div><label class="f">Participantes</label><input type="text" disabled value="${c.nombre} y ${p.nombre}"></div></div>
+   <label class="f">Evidencias revisadas</label><textarea id="d_evid">${esc(dia.evid)}</textarea>
+   <label class="f">Compromisos acordados (opcional)</label><textarea id="d_comp">${esc(dia.comp)}</textarea>
+   <label class="f">Comentarios del profesor evaluado (opcional)</label><textarea id="d_coment">${esc(dia.coment||'')}</textarea>
+   <div style="margin-top:8px"><button class="btn sm" id="g_dia">Registrar encuentro de diálogo</button> <span id="m_dia"></span></div></div>
+  <div class="card" id="card_inst"><h3>Paso 3 · Instrumento de coevaluación</h3>${leyendaEscala()}<div id="resumen" style="margin-top:10px"></div><div id="inst"></div>
+   <h3 style="margin-top:16px">Fortalezas y aspectos por mejorar (obligatorio por componente, 20 a 500 caracteres)</h3><div id="obsComp"></div>
+   <div id="justTodo"></div>
+   <h3 style="margin-top:14px">POC (Puntaje de este coevaluador)</h3><div id="panel"></div><div id="val"></div>
+   <div class="small mut" style="margin-top:6px">Las respuestas a cada ítem son confidenciales: el profesor evaluado conoce el promedio de sus coevaluadores y las fortalezas y aspectos por mejorar registrados.</div>
+   <div class="toolbar" style="margin-top:10px"><button class="btn" id="enviar">Enviar coevaluación</button><a class="btn sec" href="#coe">Atrás</a></div></div>`;
+  const comps = COMPS.filter(cc=>items.some(i=>i.comp===cc));
+  const pintar = () => {
+    const ps = paso();
+    document.getElementById('steps').innerHTML = ['Observación','Encuentro de diálogo','Instrumento'].map((t,i)=>`<div class="${i+1<ps||e.estado==='FINALIZADO'?'done':i+1===ps?'cur':''}"><b>${i+1}.</b> ${t}</div>`).join('');
+    document.getElementById('card_dia').style.opacity = e.obs?1:.5;
+    document.getElementById('card_inst').style.opacity = e.dialogo?1:.5;
+    const ed = !!e.dialogo;
+    document.getElementById('inst').innerHTML = (ed?'':'<div class="msg warn">El instrumento se habilita cuando se registran la observación y el encuentro de diálogo. Sin ese registro, la coevaluación no se computa (art. 102A, num. 3).</div>') + htmlInstrumento({tipo:'coe', cat:p.cat, ans, plan:p.plan, validarPlan:true, editable:ed, mostrarClase:true, just, errores});
+    document.getElementById('resumen').innerHTML = resumenComponentes(items,[ans],'coe');
+    enlazarRadios(document.getElementById('inst'), ans, pintar);
+    document.querySelectorAll('[data-just]').forEach(i=>i.addEventListener('input',ev=>just[ev.target.dataset.just]=ev.target.value));
+    document.getElementById('obsComp').innerHTML = comps.map(cc=>`<div class="grid2"><div><label class="f">${cc} · fortaleza</label><textarea data-fort="${cc}" ${ed?'':'disabled'}>${esc(fort[cc]||'')}</textarea></div><div><label class="f">${cc} · aspecto por mejorar</label><textarea data-aspm="${cc}" ${ed?'':'disabled'}>${esc(aspm[cc]||'')}</textarea></div></div>`).join('');
+    document.querySelectorAll('[data-fort]').forEach(i=>i.addEventListener('input',ev=>fort[ev.target.dataset.fort]=ev.target.value));
+    document.querySelectorAll('[data-aspm]').forEach(i=>i.addEventListener('input',ev=>aspm[ev.target.dataset.aspm]=ev.target.value));
+    const resp = items.filter(i=>ans[i.code]&&ans[i.code]!=='NA');
+    const todoS = resp.length===items.filter(i=>ans[i.code]!=='NA').length && resp.length && resp.every(i=>ans[i.code]==='S');
+    document.getElementById('justTodo').innerHTML = todoS ? `<label class="f"><b>Justificación obligatoria:</b> marcó «Siempre» en todos los ítems (art. 106G, num. 3)</label><input type="text" id="j_todo" value="${esc(just.__todo||'')}">` : '';
+    const jt=document.getElementById('j_todo'); if(jt) jt.oninput=ev=>just.__todo=ev.target.value;
+    document.getElementById('panel').innerHTML = panelPuntaje('coe', puntajeNuevo(items,ans), puntajeAnterior(items,ans), 'El POC final del profesor es el promedio de los coevaluadores cuyas evaluaciones se computan.');
+  };
+  pintar();
+  const val = id => document.getElementById(id).value;
+  document.getElementById('g_obs').onclick = ()=>{
+    obs = {fecha:val('o_fecha'), tipo:val('o_tipo'), asig:val('o_asig'), dur:val('o_dur'), aspectos:val('o_asp')};
+    if(!obs.fecha || obs.aspectos.trim().length<20){ document.getElementById('m_obs').innerHTML='<span class="pill p-no">Indique la fecha y describa los aspectos observados (mínimo 20 caracteres).</span>'; return; }
+    e.obs = obs; if(e.estado==='SIN OBSERVACIÓN'||e.estado==='PENDIENTE') e.estado='EN CURSO'; ST.coe[key]=e; guardar();
+    document.getElementById('m_obs').innerHTML='<span class="pill p-fin">Observación registrada</span>'; pintar();
+  };
+  document.getElementById('g_dia').onclick = ()=>{
+    if(!e.obs){ document.getElementById('m_dia').innerHTML='<span class="pill p-no">Primero registre la observación.</span>'; return; }
+    dia = {fecha:val('d_fecha'), evid:val('d_evid'), comp:val('d_comp'), coment:val('d_coment')};
+    if(!dia.fecha || dia.evid.trim().length<20){ document.getElementById('m_dia').innerHTML='<span class="pill p-no">Indique la fecha y las evidencias revisadas (mínimo 20 caracteres).</span>'; return; }
+    if(dia.fecha < e.obs.fecha){ document.getElementById('m_dia').innerHTML='<span class="pill p-no">El encuentro de diálogo debe ser posterior a la observación.</span>'; return; }
+    e.dialogo = dia; ST.coe[key]=e; guardar();
+    document.getElementById('m_dia').innerHTML='<span class="pill p-fin">Encuentro registrado: instrumento habilitado</span>'; pintar();
+  };
+  document.getElementById('enviar').onclick = ()=>{
+    const errs = validarHetero(items, ans, fort, aspm, just, comps, p, errores=new Set());
+    if(!e.obs || !e.dialogo) errs.unshift('Faltan el registro de la observación o el del encuentro de diálogo.');
+    pintar(); const V=document.getElementById('val');
+    if(errs.length){ V.innerHTML=`<div class="msg bad"><b>No se puede enviar:</b><ul>${errs.map(x=>`<li>${x}</li>`).join('')}</ul></div>`; return; }
+    Object.assign(e,{estado:'FINALIZADO', ans:{...ans}, fort:{...fort}, aspm:{...aspm}, just:{...just}}); ST.coe[key]=e; guardar();
+    V.innerHTML=`<div class="msg ok">Coevaluación enviada. Puntaje de este coevaluador: ${fmt(puntajeNuevo(items,ans))} / 100.</div>`+avisosNA(items,ans); pintar();
+  };
+}
+function validarHetero(items, ans, fort, aspm, just, comps, p, errores){
+  const errs=[];
+  for(const it of items){
+    const v=ans[it.code];
+    if(!v){ errs.push(`${it.code}: sin respuesta.`); errores.add(it.code); continue; }
+    if(v==='NA' && p.plan.includes(it.code)){ errs.push(`${it.code}: la actividad está en la planeación del profesor; no puede marcarse «No aplica».`); errores.add(it.code); }
+    if(it.clase==='Crítico' && ['N','CN'].includes(v) && (just[it.code]||'').trim().length<20){ errs.push(`${it.code}: ítem crítico con «${OV[v].t}» requiere justificación de al menos 20 caracteres (art. 106G, num. 3).`); errores.add(it.code); }
+  }
+  for(const cc of comps){
+    const f=(fort[cc]||'').trim(), a=(aspm[cc]||'').trim();
+    if(f.length<20||f.length>500) errs.push(`${cc}: la fortaleza debe tener entre 20 y 500 caracteres.`);
+    if(a.length<20||a.length>500) errs.push(`${cc}: el aspecto por mejorar debe tener entre 20 y 500 caracteres.`);
+  }
+  const resp = items.filter(i=>ans[i.code]&&ans[i.code]!=='NA');
+  if(resp.length && resp.length===items.filter(i=>ans[i.code]&&ans[i.code]!=='NA').length && resp.every(i=>ans[i.code]==='S') && (just.__todo||'').trim().length<20) errs.push('Marcó «Siempre» en todos los ítems: escriba una justificación de al menos 20 caracteres (art. 106G, num. 3).');
+  return errs;
+}
+
+/* ---------- Heteroevaluación administrativa ---------- */
+VISTAS.adm = (M, pid, ev) => {
+  if(pid && ev) return formAdm(M, PF[pid], ev);
+  listaProfes(M,'adm',{head:'<th>Director de programa</th><th>Decano</th><th class="r">POHDC propuesta (máx. 30)</th><th class="r">POHDC actual (máx. 30)</th>', fila:p=>{
+    const its=instrumento('adm',p.cat); const es=['director','decano'].map(x=>ST.adm[p.id+'|'+x]);
+    const fins = es.filter(e=>e.estado==='FINALIZADO');
+    const n = fins.length? fins.map(e=>puntajeNuevo(its,e.ans)).reduce((a,b)=>a+b,0)/fins.length : null;
+    const a = fins.length? fins.map(e=>puntajeAnterior(its,e.ans)).reduce((a,b)=>a+b,0)/fins.length : null;
+    return ['director','decano'].map((x,i)=>`<td>${pillEstado(es[i].estado)} <a class="btn sm" href="#adm/${p.id}/${x}">Abrir</a></td>`).join('') + `<td class="r">${n===null?'—':fmt(n*0.3)}</td><td class="r">${a===null?'—':fmt(a*0.3)+' %'}</td>`; }});
+};
+function formAdm(M, p, ev){
+  const key=p.id+'|'+ev; const e=ST.adm[key]; const ans={...e.ans}, fort={...e.fort}, aspm={...e.aspm}, just={...e.just};
+  const items=instrumento('adm',p.cat); const comps=COMPS.filter(cc=>items.some(i=>i.comp===cc)); let errores=new Set();
+  const quien = ev==='director'?'Director(a) del programa de prueba':'Decano(a) de la Facultad de Prueba';
+  M.innerHTML = titulo('Heteroevaluación Administrativa', `<a class="lk" href="#adm">Heteroevaluación Administrativa</a> \\ ${p.nombre}`) + encabezado(p, `<div class="small">Evaluador: ${quien}</div>`) + `
+  <div class="card"><h3>Escala de respuesta</h3>${leyendaEscala()}<div class="small" style="margin-top:6px">Informe de cumplimiento de la labor académica y planeación registrada: ${p.plan.map(c=>`<span class="pill p-inf">${c}</span>`).join(' ')}</div></div>
+  <div class="card"><div id="resumen"></div><div id="inst"></div>
+  <h3 style="margin-top:16px">Fortalezas y aspectos por mejorar (obligatorio por componente)</h3><div id="obsComp"></div><div id="justTodo"></div>
+  <h3 style="margin-top:14px">POHDC (puntaje de este evaluador)</h3><div id="panel"></div><div id="val"></div>
+  <div class="toolbar" style="margin-top:10px"><button class="btn" id="enviar">Enviar heteroevaluación</button><a class="btn sec" href="#adm">Atrás</a></div></div>`;
+  const pintar = ()=>{
+    document.getElementById('inst').innerHTML = htmlInstrumento({tipo:'adm', cat:p.cat, ans, plan:p.plan, validarPlan:true, editable:true, mostrarClase:true, just, errores});
+    document.getElementById('resumen').innerHTML = resumenComponentes(items,[ans],'adm');
+    enlazarRadios(document.getElementById('inst'), ans, pintar);
+    document.querySelectorAll('[data-just]').forEach(i=>i.addEventListener('input',x=>just[x.target.dataset.just]=x.target.value));
+    document.getElementById('obsComp').innerHTML = comps.map(cc=>`<div class="grid2"><div><label class="f">${cc} · fortaleza</label><textarea data-fort="${cc}">${esc(fort[cc]||'')}</textarea></div><div><label class="f">${cc} · aspecto por mejorar</label><textarea data-aspm="${cc}">${esc(aspm[cc]||'')}</textarea></div></div>`).join('');
+    document.querySelectorAll('[data-fort]').forEach(i=>i.addEventListener('input',x=>fort[x.target.dataset.fort]=x.target.value));
+    document.querySelectorAll('[data-aspm]').forEach(i=>i.addEventListener('input',x=>aspm[x.target.dataset.aspm]=x.target.value));
+    const resp = items.filter(i=>ans[i.code]&&ans[i.code]!=='NA');
+    const todoS = resp.length && resp.length===items.filter(i=>ans[i.code]!=='NA').length && resp.every(i=>ans[i.code]==='S');
+    document.getElementById('justTodo').innerHTML = todoS ? `<label class="f"><b>Justificación obligatoria:</b> marcó «Siempre» en todos los ítems (art. 106G, num. 3)</label><input type="text" id="j_todo" value="${esc(just.__todo||'')}">` : '';
+    const jt=document.getElementById('j_todo'); if(jt) jt.oninput=x=>just.__todo=x.target.value;
+    document.getElementById('panel').innerHTML = panelPuntaje('adm', puntajeNuevo(items,ans), puntajeAnterior(items,ans), 'El POHDC final es el promedio del director de programa y del decano.');
+  };
+  pintar();
+  document.getElementById('enviar').onclick = ()=>{
+    const errs = validarHetero(items, ans, fort, aspm, just, comps, p, errores=new Set()); pintar();
+    const V=document.getElementById('val');
+    if(errs.length){ V.innerHTML=`<div class="msg bad"><b>No se puede enviar:</b><ul>${errs.map(x=>`<li>${x}</li>`).join('')}</ul></div>`; return; }
+    Object.assign(e,{estado:'FINALIZADO', ans:{...ans}, fort:{...fort}, aspm:{...aspm}, just:{...just}}); ST.adm[key]=e; guardar();
+    V.innerHTML=`<div class="msg ok">Heteroevaluación enviada. Puntaje de este evaluador: ${fmt(puntajeNuevo(items,ans))} / 100.</div>`+avisosNA(items,ans);
+  };
+}
+
+/* ---------- Heteroevaluación estudiantil ---------- */
+VISTAS.est = (M, pid, gid) => {
+  if(pid && gid) return formEst(M, PF[pid], gid);
+  if(pid) return detalleEst(M, PF[pid]);
+  listaProfes(M,'est',{head:'<th class="r">Respuestas válidas / total</th><th class="r">POHE propuesta (máx. 40)</th><th class="r">POHE actual (máx. 30)</th><th></th>', fila:p=>{
+    const E=calcEst(p); return `<td class="r">${E.nValidas} / ${E.nTotal}</td><td class="r">${E.sc===null?'<span class="pill p-no">Sin mínimo</span>':fmt(E.sc*0.4)}</td><td class="r">${E.ant===null?'—':fmt(E.ant*0.3)+' %'}</td><td><a class="btn sm" href="#est/${p.id}">Grupos</a></td>`; }});
+};
+function detalleEst(M, p){
+  const E = calcEst(p);
+  M.innerHTML = titulo('Heteroevaluación Estudiantil', `<a class="lk" href="#est">Heteroevaluación Estudiantil</a> \\ ${p.nombre}`) + encabezado(p) + `
+  <div class="card"><h3>Validez de las respuestas por grupo y momento (art. 106F)</h3>
+  <table><thead><tr><th>Momento</th><th>Grupo</th><th>Asignatura</th><th class="r">Matriculados</th><th class="r">Formularios</th><th class="r">Excluidos</th><th class="r">Válidos</th><th class="r">Participación</th><th>Se computa</th><th></th></tr></thead><tbody>
+  ${E.detalle.map(d=>`<tr><td>${d.m==='m1'?'Primer momento':'Segundo momento'}</td><td>${d.g.id}</td><td>${d.g.asig}</td><td class="r">${d.g.matric}</td><td class="r">${d.total}</td><td class="r">${d.excl}</td><td class="r">${d.validas}</td><td class="r">${Math.round(d.validas/d.g.matric*100)} %</td><td>${d.ok?'<span class="pill p-fin">Sí</span>':'<span class="pill p-pen">No alcanza el mínimo: se agrega</span>'}</td><td><a class="btn sm" href="#est/${p.id}/${d.g.id}|${d.m}">Responder como estudiante</a></td></tr>`).join('')}
+  </tbody></table>
+  <div class="small mut" style="margin-top:6px">Un grupo se computa con al menos 5 respuestas válidas y el 30 % de los matriculados. Los grupos que no alcanzan el mínimo se agregan entre sí. No se computan los formularios con la misma respuesta en todos los ítems ni los que tienen más del 20 % sin responder.</div></div>
+  <div class="card"><h3>Cálculo</h3>
+  ${Object.entries(E.momentos).map(([m,x])=>`<div><b>${m==='m1'?'Primer':'Segundo'} momento:</b> ${fmt(x.sc)} (${x.grupos.map(g=>`${g.nombre}: ${fmt(g.sc)} con ${g.forms.length} resp.`).join('; ')})</div>`).join('') || '<div class="msg warn">Ningún grupo ni el conjunto alcanza el mínimo: se aplica el art. 102C.</div>'}
+  <div style="margin-top:8px">${panelPuntaje('est', E.sc, E.ant, 'El sistema actual promedia todos los formularios, incluidos los que tienen la misma respuesta en todos los ítems.')}</div></div>
+  <div class="card"><h3>Resumen por componente (respuestas válidas)</h3>${resumenComponentes(E.items, Object.values(E.momentos).flatMap(x=>x.grupos.flatMap(g=>g.forms)),'est')}</div>`;
+}
+function formEst(M, p, gm){
+  const [gid, m] = gm.split('|'); const g = p.grupos.find(x=>x.id===gid);
+  const items = instrumento('est',p.cat); const ans = {};
+  M.innerHTML = titulo('Heteroevaluación Estudiantil', `<a class="lk" href="#est/${p.id}">${p.nombre}</a> \\ Responder como estudiante`) + encabezado(p, `<div class="small">${g.asig} · ${g.id} · ${m==='m1'?'Primer':'Segundo'} momento</div>`) + `
+  <div class="msg info">Sus respuestas son anónimas. El profesor verá los resultados de su grupo solo si hay al menos cinco respuestas válidas y después del cierre de calificaciones.</div>
+  <div class="card"><h3>Escala de respuesta</h3>${leyendaEscala()}</div>
+  <div class="card"><div id="inst"></div><div id="val"></div>
+  <div class="toolbar" style="margin-top:10px"><button class="btn" id="enviar">Enviar evaluación</button><a class="btn sec" href="#est/${p.id}">Atrás</a></div></div>`;
+  const pintar = ()=>{ document.getElementById('inst').innerHTML = htmlInstrumento({tipo:'est', cat:p.cat, ans, editable:true, mostrarClase:false}); enlazarRadios(document.getElementById('inst'), ans, pintar); };
+  pintar();
+  document.getElementById('enviar').onclick = ()=>{
+    const r = evaluarFormEst(items, ans);
+    ST.est[p.id][gid][m].push({...ans}); guardar();
+    document.getElementById('val').innerHTML = r.valido ? `<div class="msg ok">Respuesta registrada y válida. Puntaje de este formulario: ${fmt(puntajeNuevo(items,ans))} / 100.</div>`
+      : `<div class="msg warn">Respuesta registrada, pero <b>no se computa</b>: ${r.motivo} (art. 106F, num. 3). Queda informada en el reporte.</div>`;
+    document.getElementById('enviar').disabled = true;
+  };
+}
+
+/* ---------- Resultados por profesor ---------- */
+VISTAS.resultados = (M, pid) => {
+  const p = PF[pid] || PROFES[0]; const R = calcProfesor(p);
+  M.innerHTML = titulo('Resultados', 'Reporte individual del profesor') + `
+  <div class="toolbar noprint"><select id="selP">${PROFES.map(q=>`<option value="${q.id}" ${q.id===p.id?'selected':''}>${q.nombre} · ${q.cat} · ${PERFILES[q.perfil].desc}</option>`).join('')}</select><button class="btn sec" onclick="print()">Imprimir</button></div>
+  ${encabezado(p)}
+  <div class="grid4">
+    <div class="kpi"><div class="k">Resultado global (propuesta)</div><div class="v">${R.incompleta?'—':fmt(R.global)}</div><div class="s">de 100</div></div>
+    <div class="kpi"><div class="k">Categoría (propuesta)</div><div class="v cat cat-${R.cat}">${R.cat}</div><div class="s">${R.cat!==R.catBase&&!R.incompleta?'Por puntaje sería '+R.catBase:'Según puntaje'}</div></div>
+    <div class="kpi"><div class="k">Resultado sistema actual</div><div class="v">${fmt(R.globalAnt)}</div><div class="s">Acuerdo 015 de 2022</div></div>
+    <div class="kpi"><div class="k">Categoría sistema actual</div><div class="v cat cat-${R.catAnt}">${R.catAnt}</div><div class="s">${R.catAnt===R.cat?'Igual':'Cambia con la propuesta'}</div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Resultados por tipo de evaluación</h3>
+  <table><thead><tr><th>Tipo de evaluación</th><th>Sigla</th><th class="r">Puntaje (0–100)</th><th class="r">Peso propuesta</th><th class="r">Aporte</th><th class="r">Sistema actual: % del máximo</th><th class="r">Peso actual</th><th class="r">Aporte actual</th></tr></thead><tbody>
+  ${ORDEN_T.map(t=>{ const x=R.inst[t]; return `<tr><td>${TIPOS[t].nombre}${x.n?` <span class="small mut">(${t==='est'?x.n+' respuestas válidas':x.n+' evaluador'+(x.n>1?'es':'')})</span>`:''}${x.cero?' <span class="pill p-no">No diligenciada: 0</span>':''}${x.falta?' <span class="pill p-pen">No recibida</span>':''}</td><td>${TIPOS[t].sigla}</td><td class="r">${fmt(x.sc)}</td><td class="r">${fmt(R.pesos[t])} %${R.pesos[t]!==TIPOS[t].peso?` <span class="small mut">(base ${TIPOS[t].peso})</span>`:''}</td><td class="r"><b>${fmt(x.aporte)}</b></td><td class="r">${x.ant===null||x.ant===undefined?'—':fmt(x.ant)+' %'}</td><td class="r">${TIPOS[t].pesoAnt} %</td><td class="r">${fmt(x.aporteAnt)}</td></tr>`; }).join('')}
+  <tr><td colspan="4" class="r"><b>Total</b></td><td class="r"><b>${R.incompleta?'—':fmt(R.global)}</b></td><td colspan="2"></td><td class="r"><b>${fmt(R.globalAnt)}</b></td></tr></tbody></table>
+  ${R.notas.length?`<div class="msg info">${R.notas.join('<br>')}${['coe','adm','est'].some(t=>R.inst[t].falta)?'<br><span class="small">En la columna del sistema actual, el instrumento no recibido aporta 0, porque el Acuerdo 015 de 2022 no prevé redistribuir su peso.</span>':''}</div>`:''}
+  ${R.reglas.length?`<div class="msg warn">${R.reglas.join('<br>')}</div>`:''}
+  ${R.accion?`<div class="msg ${R.cat==='Insuficiente'?'bad':'warn'}"><b>Consecuencia:</b> ${R.accion}</div>`:''}
+  <div class="small mut">Puntajes con dos decimales sin redondear (art. 106D, num. 6). Categorías: 90 Excelente · 80 Sobresaliente · 70 Bueno · 60 Aceptable · menos de 60 Insuficiente, con las reglas del art. 106E.</div></div>
+  <div class="card"><h3>Semáforo por ítem (art. 106I)</h3><div class="small mut" style="margin-bottom:8px"><span class="sem s-f"></span>90 o más: fortaleza · <span class="sem s-a"></span>75 a 89,99: adecuado · <span class="sem s-o"></span>60 a 74,99: en observación · <span class="sem s-c"></span>menos de 60: crítico</div>
+  ${tablaSemaforo(R)}</div>`;
+  document.getElementById('selP').onchange = e=>location.hash='#resultados/'+e.target.value;
+};
+function tablaSemaforo(R){
+  const cods = []; ORDEN_T.forEach(t=>R.inst[t].items.forEach(i=>{ if(!cods.includes(i.code)) cods.push(i.code); }));
+  return `<table><thead><tr><th>Cód.</th><th>Ítem</th><th>Clase</th>${ORDEN_T.map(t=>`<th class="c">${TIPOS[t].sigla}</th>`).join('')}</tr></thead><tbody>
+  ${cods.map(c=>{ const it=IT[c]; return `<tr><td class="cod">${c}</td><td class="small">${esc(it.texto)}</td><td><span class="cl cl-${it.clase}">${it.clase}</span></td>${ORDEN_T.map(t=>{ const x=R.inst[t]; const s=x.prom?.[c]; if(!x.items.some(i=>i.code===c)) return '<td class="c mut">·</td>'; if(s===null||s===undefined) return `<td class="c mut small">${x.falta||x.cero?'—':'N/A'}</td>`; const [cl,tt]=semaforo(s); return `<td class="c small" title="${tt}"><span class="sem ${cl}"></span>${fmt(s)}</td>`; }).join('')}</tr>`; }).join('')}
+  </tbody></table>`;
+}
+
+/* ---------- Consolidado ---------- */
+VISTAS.consolidado = M => {
+  const res = PROFES.map(calcProfesor);
+  const cats = ['Excelente','Sobresaliente','Bueno','Aceptable','Insuficiente','Evaluación incompleta'];
+  const dist = k => cats.map(c=>res.filter(r=>r[k]===c).length);
+  const dN = dist('cat'), dA = dist('catAnt');
+  M.innerHTML = titulo('Consolidado y comparación', 'Distribución de categorías: sistema actual frente a la propuesta') + `
+  <div class="card"><h3>Distribución de categorías</h3><table><thead><tr><th>Categoría</th><th class="r">Sistema actual</th><th style="width:30%"></th><th class="r">Propuesta</th><th style="width:30%"></th></tr></thead><tbody>
+  ${cats.map((c,i)=>`<tr><td class="cat cat-${c}">${c}</td><td class="r">${dA[i]}</td><td><div class="bar"><i style="width:${100*dA[i]/res.length}%;background:#9aa5a7"></i></div></td><td class="r">${dN[i]}</td><td><div class="bar"><i style="width:${100*dN[i]/res.length}%;background:var(--teal)"></i></div></td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="card"><h3>Detalle por profesor</h3><table><thead><tr><th>Profesor</th><th>Categoría</th>${ORDEN_T.map(t=>`<th class="r">${TIPOS[t].sigla}</th>`).join('')}<th class="r">Global</th><th>Categoría propuesta</th><th class="r">Global actual</th><th>Categoría actual</th><th>Reglas aplicadas</th></tr></thead><tbody>
+  ${res.map(r=>`<tr><td><a class="lk" href="#resultados/${r.p.id}">${r.p.nombre}</a></td><td>${r.p.cat}</td>${ORDEN_T.map(t=>`<td class="r">${fmt(r.inst[t].sc)}</td>`).join('')}<td class="r"><b>${R_fmtGlobal(r)}</b></td><td class="cat cat-${r.cat}">${r.cat}</td><td class="r">${fmt(r.globalAnt)}</td><td class="cat cat-${r.catAnt}">${r.catAnt}</td><td class="small">${[...r.reglas.map(x=>x.split(':')[0]), ...r.notas.map(x=>x.includes('102B')?'Art. 102B':x.includes('102C')?'Art. 102C':'')].filter(Boolean).join(', ')||'—'}</td></tr>`).join('')}
+  </tbody></table><div class="small mut" style="margin-top:6px">Los puntajes por tipo están en escala 0–100. El resultado global suma los aportes con los pesos de la propuesta (POA 10, POC 20, POHDC 30, POHE 40).</div></div>`;
+};
+
+/* ---------- Casos: 16 instrumentos ---------- */
+const CASOS = {};
+function casoBase(tipo, cat){
+  // Patrón observado en el sistema actual: predominio de «Siempre», algunos «Casi siempre» y una falla en un ítem crítico.
+  const r = rng(hashStr('caso'+tipo+cat));
+  const plan = PLAN_POR_CAT[cat];
+  const items = instrumento(tipo, cat);
+  if(tipo==='est'){
+    const forms=[]; const n=24;
+    for(let k=0;k<n;k++){ const a={}; for(const it of items){ let m = it.code==='E12a'?2.4:it.code==='E9'?2.8:3.35; a[it.code]=OPC[nivel(r,m,0.55)].k; } forms.push(a); }
+    for(let k=0;k<3;k++){ const a={}; items.forEach(it=>a[it.code]='S'); forms.push(a); }
+    return {forms};
+  }
+  const ans={};
+  // fallas fijas por tipo: un crítico bajo y algunos esenciales en «A veces»
+  const fallas = {auto:{F13b:'CS', E9:'CS'}, coe:{E12a:'CN', E9:'AV', E6b:'AV'}, adm:{F13b:'CN', F3:'AV', F13a:'AV'}}[tipo];
+  for(const it of items){
+    if(admiteNA(it,tipo) && !plan.includes(it.code)){ ans[it.code]='NA'; continue; }
+    let k;
+    if(fallas[it.code]) k = fallas[it.code];
+    else if(it.clase==='Crítico') k = r()<0.8?'S':'CS';
+    else if(it.clase==='Esencial') k = tipo==='auto' ? (r()<0.75?'S':'CS') : (r()<0.45?'S':r()<0.8?'CS':'AV');
+    else k = r()<0.5?'CS':'AV';
+    ans[it.code]=k;
+  }
+  return {ans};
+}
+VISTAS.casos = (M, sel) => {
+  const [tipoSel, catSel] = (sel||'auto|Auxiliar').split('|');
+  const resumen = (tipo,cat) => { const c = CASOS[tipo+'|'+cat] || (CASOS[tipo+'|'+cat]=casoBase(tipo,cat)); return calcCaso(tipo,cat,c); };
+  M.innerHTML = titulo('Casos de prueba: 16 instrumentos', 'Las mismas respuestas calculadas con el sistema actual y con la propuesta') + `
+  <div class="msg info">Cada tarjeta es un caso con respuestas típicas del sistema actual: predominio de «Siempre» y «Casi siempre», actividades no asignadas marcadas «No aplica» y una falla en un ítem crítico. Seleccione una tarjeta para ver el detalle y cambiar respuestas; el cálculo se actualiza al instante.</div>
+  <div class="card"><table><thead><tr><th></th>${CATS.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>
+  ${ORDEN_T.map(t=>`<tr><td><b>${TIPOS[t].nombre}</b><div class="small mut">${TIPOS[t].sigla} · peso ${TIPOS[t].pesoAnt} → ${TIPOS[t].peso}</div></td>${CATS.map(c=>{ const x=resumen(t,c); return `<td><div class="case ${t===tipoSel&&c===catSel?'sel':''}" onclick="location.hash='#casos/${t}|${c}'">
+    <div class="h">${x.items.length} ítems${x.na?` · ${x.na} «No aplica»`:''}${x.forms?` · ${x.forms} formularios`:''}</div>
+    <div class="small">Actual: <b>${fmt(x.ant)} %</b> → aporte ${fmt(x.ant*TIPOS[t].pesoAnt/100)}</div><div class="bar"><i style="width:${x.ant}%;background:#9aa5a7"></i></div>
+    <div class="small">Propuesta: <b>${fmt(x.sc)}</b> → aporte ${fmt(x.sc*TIPOS[t].peso/100)}</div><div class="bar"><i style="width:${x.sc}%;background:var(--teal)"></i></div>
+    <div class="small">${x.sc<x.ant?'▼ '+fmt(x.ant-x.sc)+' menos':'▲ '+fmt(x.sc-x.ant)+' más'} en la escala 0–100 · aporte ${fmt(x.sc*TIPOS[t].peso/100 - x.ant*TIPOS[t].pesoAnt/100)}</div></div></td>`; }).join('')}</tr>`).join('')}
+  </tbody></table></div>
+  <div class="card" id="detalle"></div>`;
+  detalleCaso(document.getElementById('detalle'), tipoSel, catSel);
+};
+function calcCaso(tipo, cat, c){
+  const items = instrumento(tipo,cat);
+  if(tipo==='est'){
+    const val = c.forms.filter(f=>evaluarFormEst(items,f).valido);
+    const prom = itemPromedios(items, val);
+    const ant = c.forms.map(f=>puntajeAnterior(items,f)).reduce((a,b)=>a+b,0)/c.forms.length;
+    return {items, sc:puntajeDesdeItems(items,prom), ant, prom, forms:c.forms.length, excl:c.forms.length-val.length};
+  }
+  return {items, sc:puntajeNuevo(items,c.ans), ant:puntajeAnterior(items,c.ans), prom:itemPromedios(items,[c.ans]), na:items.filter(i=>c.ans[i.code]==='NA').length};
+}
+function detalleCaso(cont, tipo, cat){
+  const c = CASOS[tipo+'|'+cat]; const items = instrumento(tipo,cat);
+  const pintar = () => {
+    const x = calcCaso(tipo,cat,c);
+    // filas de cálculo por ítem
+    let filas='', sw=0, swv=0, sumA=0, nA=0;
+    for(const it of items){
+      const k = tipo==='est'? null : c.ans[it.code];
+      const s = x.prom[it.code];
+      const va = tipo==='est' ? (()=>{ const vs=c.forms.map(f=>f[it.code]).filter(Boolean).map(z=>OV[z].va); return vs.reduce((a,b)=>a+b,0)/vs.length; })() : (k&&k!=='NA'?OV[k].va:null);
+      if(va!==null){ sumA+=va; nA++; }
+      if(s!==null&&s!==undefined){ sw+=it.peso; swv+=it.peso*s; }
+      filas += `<tr><td class="cod">${it.code}</td><td class="small">${esc(textoItem(it,tipo))}</td><td><span class="cl cl-${it.clase}">${it.clase}</span></td><td class="c">${tipo==='est'?'promedio':k?(k==='NA'?'No aplica':OV[k].t):'—'}</td><td class="r">${va===null?'—':fmt(va)}</td><td class="r">${s===null||s===undefined?'—':fmt(s)}</td><td class="c">${s===null||s===undefined?'—':it.peso}</td><td class="r">${s===null||s===undefined?'—':fmt(it.peso*s)}</td></tr>`;
+    }
+    const exp = [];
+    exp.push(`<b>Sistema actual:</b> Σ valores (1 a 5) ÷ (5 × ítems respondidos) = ${fmt(sumA)} ÷ (5 × ${nA}) = <b>${fmt(x.ant)} %</b> del máximo; aporte al global = ${fmt(x.ant)} % × ${TIPOS[tipo].pesoAnt} = <b>${fmt(x.ant*TIPOS[tipo].pesoAnt/100)}</b>.`);
+    exp.push(`<b>Propuesta:</b> Σ (peso × puntaje del ítem) ÷ Σ pesos = ${fmt(swv)} ÷ ${sw} = <b>${fmt(x.sc)}</b> sobre 100; aporte al global = ${fmt(x.sc)} × ${TIPOS[tipo].peso} % = <b>${fmt(x.sc*TIPOS[tipo].peso/100)}</b>.`);
+    exp.push(`<b>Por qué cambia:</b> en la escala actual «Nunca» vale 1 de 5 (20 %) y «A veces» 3 de 5 (60 %); en la propuesta valen 0 y 50. Además, los ítems críticos pesan 3, los esenciales 2 y los complementarios 1, de modo que una falla en un ítem crítico no se compensa con ítems complementarios.`);
+    if(tipo==='est') exp.push(`<b>Validez:</b> de ${x.forms} formularios, ${x.excl} tienen la misma respuesta en todos los ítems y no se computan en la propuesta (art. 106F); el sistema actual los incluye.`);
+    if(x.na) exp.push(`<b>No aplica:</b> ${x.na===1?'1 ítem complementario o dependiente de la asignación no está':x.na+' ítems complementarios o dependientes de la asignación no están'} en la planeación del caso y ${x.na===1?'sale':'salen'} del cálculo en los dos sistemas.`);
+    const crit = items.filter(i=>i.clase==='Crítico' && x.prom[i.code]!==null && x.prom[i.code]<75);
+    if(crit.length && tipo!=='auto') exp.push(`<b>Regla de categoría:</b> ${crit.map(i=>i.code+' = '+fmt(x.prom[i.code])).join(', ')} queda por debajo de 75 en un ítem crítico; aunque el resultado global llegue a 90, la categoría no puede ser Excelente (art. 106E, num. 1) y se activa la acción de cualificación (art. 106I).`);
+    cont.innerHTML = `<h3>${TIPOS[tipo].nombre} · Profesor ${cat} <span class="small mut">(${items.length} ítems)</span></h3>
+     ${panelPuntaje(tipo, x.sc, x.ant)}
+     <div class="msg info" style="margin-top:10px">${exp.join('<br>')}</div>
+     <details style="margin:8px 0"><summary>Cálculo ítem por ítem</summary><table style="margin-top:6px"><thead><tr><th>Cód.</th><th>Ítem</th><th>Clase</th><th class="c">Respuesta</th><th class="r">Valor actual (1–5)</th><th class="r">Puntaje propuesta (0–100)</th><th class="c">Peso</th><th class="r">Peso × puntaje</th></tr></thead><tbody>${filas}</tbody></table></details>
+     ${tipo==='est' ? `<div class="small mut">En la heteroevaluación estudiantil el caso usa ${x.forms} formularios simulados. <button class="btn sm sec" id="regen">Generar otra muestra</button></div>` :
+       `<h3 style="margin-top:12px">Respuestas del caso (puede cambiarlas)</h3><div id="instCaso"></div><div class="toolbar" style="margin-top:8px"><button class="btn sm sec" id="restab">Restablecer caso</button><button class="btn sm sec" id="todoS">Marcar todo «Siempre»</button></div>`}`;
+    if(tipo!=='est'){
+      const ic = document.getElementById('instCaso');
+      ic.innerHTML = htmlInstrumento({tipo, cat, ans:c.ans, plan:PLAN_POR_CAT[cat], validarPlan:false, editable:true, mostrarClase:true});
+      enlazarRadios(ic, c.ans, ()=>{ const y=window.scrollY; ir(location.hash); window.scrollTo(0,y); });
+      document.getElementById('restab').onclick=()=>{ CASOS[tipo+'|'+cat]=casoBase(tipo,cat); location.hash='#casos/'+tipo+'|'+cat; ir(location.hash); };
+      document.getElementById('todoS').onclick=()=>{ const y=window.scrollY; items.forEach(i=>{ if(c.ans[i.code]!=='NA') c.ans[i.code]='S'; }); ir(location.hash); window.scrollTo(0,y); };
+    } else document.getElementById('regen').onclick=()=>{ const r=rng(Date.now()); c.forms = c.forms.map(f=>{ const a={}; items.forEach(it=>a[it.code]=OPC[nivel(r,3.2,0.7)].k); return a; }); c.forms.push(Object.fromEntries(items.map(i=>[i.code,'S']))); ir(location.hash); };
+  };
+  pintar();
+}
+function refrescarTarjeta(){ /* las tarjetas se actualizan al volver a la vista */ }
+
+/* ---------- Reglas ---------- */
+VISTAS.reglas = M => {
+  const conteo = ORDEN_T.map(t=>`<tr><td>${TIPOS[t].nombre}</td>${CATS.map(c=>`<td class="c">${instrumento(t,c).length}</td>`).join('')}</tr>`).join('');
+  M.innerHTML = titulo('Reglas de la propuesta', 'Resumen de lo que aplica el prototipo') + `
+  <div class="grid2">
+  <div class="card"><h3>Pesos por tipo de evaluación (art. 106)</h3><table><thead><tr><th>Tipo</th><th>Sigla</th><th class="r">Actual</th><th class="r">Propuesta</th></tr></thead><tbody>
+   ${ORDEN_T.map(t=>`<tr><td>${TIPOS[t].nombre}</td><td>${TIPOS[t].sigla}</td><td class="r">${TIPOS[t].pesoAnt} %</td><td class="r"><b>${TIPOS[t].peso} %</b></td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h3>Escala de respuesta (art. 106A)</h3><table><thead><tr><th>Opción</th><th class="r">Actual (1–5)</th><th class="r">Equivale a</th><th class="r">Propuesta</th></tr></thead><tbody>
+   ${OPC.map(o=>`<tr><td>${o.t}</td><td class="r">${o.va}</td><td class="r">${o.va*20} %</td><td class="r"><b>${o.v}</b></td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h3>Clases de ítems (art. 106C)</h3><table><tbody>
+   <tr><td><span class="cl cl-Crítico">CRÍTICO</span></td><td>Peso 3. Cumplimiento básico o convivencia; su incumplimiento no se compensa.</td></tr>
+   <tr><td><span class="cl cl-Esencial">ESENCIAL</span></td><td>Peso 2. Práctica pedagógica o responsabilidad central.</td></tr>
+   <tr><td><span class="cl cl-Complementario">COMPLEMENTARIO</span></td><td>Peso 1. Depende de la asignación o de la categoría.</td></tr></tbody></table></div>
+  <div class="card"><h3>Categorías y reglas (arts. 106 y 106E)</h3><table><tbody>
+   ${CATEG.map((c,i)=>`<tr><td class="cat cat-${c[1]}">${c[1]}</td><td>${i===4?'Inferior a 60,00':fmt(c[0])+' a '+(i===0?'100':fmt(CATEG[i-1][0]-0.01))}</td></tr>`).join('')}</tbody></table>
+   <div class="small" style="margin-top:8px"><b>Regla 1:</b> Excelente exige 85 o más en POHE y POHDC y ningún ítem crítico por debajo de 75 en POHE, POHDC y POC. <b>Regla 2:</b> POHE o POHDC por debajo de 60 limita la categoría a Aceptable.</div></div>
+  </div>
+  <div class="card"><h3>Ítems por instrumento (Anexo 2)</h3><table><thead><tr><th>Tipo</th>${CATS.map(c=>`<th class="c">${c}</th>`).join('')}</tr></thead><tbody>${conteo}</tbody></table></div>
+  <div class="card"><h3>Otras reglas que valida el prototipo</h3><ul style="margin:0;padding-left:20px;line-height:1.7">
+   <li>«No aplica» solo en ítems complementarios y en F11a y F11b; nunca en críticos ni en la heteroevaluación estudiantil; bloqueado si la actividad está en la planeación (art. 106B).</li>
+   <li>Aviso cuando más del 40 % de un componente se responde «No aplica» (art. 106B, num. 5).</li>
+   <li>Autoevaluación: soporte obligatorio para «Siempre» o «Casi siempre» en F11a, F11b, F12b, F12c, F13a, F13b y E9 (art. 106G, num. 1).</li>
+   <li>Coevaluación y heteroevaluación administrativa: fortaleza y aspecto por mejorar por componente; justificación de «Nunca» o «Casi nunca» en ítems críticos y de «Siempre» en todos los ítems (art. 106G).</li>
+   <li>Coevaluación: designación entre pares del mismo campo y vinculación; observación y encuentro de diálogo registrados antes del instrumento (art. 102A).</li>
+   <li>Estudiantes: mínimo de 5 respuestas válidas y 30 % de participación por grupo; agregación de grupos; exclusión de formularios en línea recta o con más del 20 % sin responder (art. 106F).</li>
+   <li>Autoevaluación no diligenciada = 0 (art. 102B); instrumento no recibido: redistribución de su peso, sin la autoevaluación; dos o más faltantes: evaluación incompleta (art. 102C).</li>
+   <li>Puntajes truncados a dos decimales (art. 106D); semáforo por ítem y acción de cualificación (art. 106I).</li></ul></div>`;
+};
+
+ir(location.hash || '#inicio');
+</script>
+</body>
+</html>
