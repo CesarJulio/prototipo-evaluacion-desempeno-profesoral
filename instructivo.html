@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instructivo de pruebas · Prototipo de evaluación del desempeño profesoral</title>
+<style>
+:root{--teal:#2f7d84;--teal2:#245f65;--bg:#f3f3f0;--line:#e2e2dc;--txt:#1f2a2c;--mut:#6b7678}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;color:var(--txt);background:var(--bg);line-height:1.5}
+header{background:var(--teal);color:#fff;padding:14px 24px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:600;flex:1}
+header .prog{font-size:13px;background:#ffffff22;padding:4px 10px;border-radius:12px}
+header button{background:transparent;border:1px solid #ffffff99;color:#fff;border-radius:4px;padding:5px 10px;cursor:pointer;font-size:12px}
+.wrap{display:flex;max-width:1280px;margin:0 auto}
+nav{width:250px;flex-shrink:0;padding:18px 0 40px 18px;position:sticky;top:56px;align-self:flex-start;max-height:calc(100vh - 56px);overflow:auto}
+nav a{display:block;color:var(--txt);text-decoration:none;padding:4px 10px;border-radius:4px;font-size:13px}
+nav a:hover{background:#e7f0f1}
+nav .g{font-size:11px;text-transform:uppercase;color:var(--mut);margin:12px 10px 4px;letter-spacing:.5px}
+nav .d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#cfd5d5}
+nav .d.pasa{background:#2e7d32}nav .d.falla{background:#c62828}nav .d.bloq{background:#f9a825}
+main{flex:1;padding:18px 24px 80px;min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-bottom:14px}
+h2{font-size:20px;margin:18px 0 10px;font-weight:600}
+h3{font-size:15px;margin:0 0 8px}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);background:#fafaf8}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:180px}
+label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+input[type=text],input[type=date],textarea,select{font:inherit;border:1px solid #cfd5d5;border-radius:4px;padding:6px 8px;width:100%;background:#fff}
+textarea{min-height:46px;resize:vertical}
+.tp{border-left:4px solid #cfd5d5}
+.tp.pasa{border-left-color:#2e7d32}.tp.falla{border-left-color:#c62828}.tp.bloq{border-left-color:#f9a825}
+.tp .head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tp .id{font-weight:700;color:var(--teal2)}
+.tp .art{font-size:11px;background:#eef6f7;color:var(--teal2);padding:2px 8px;border-radius:10px}
+.tp ol{margin:6px 0 8px 20px;padding:0}
+.tp ol li{margin:3px 0}
+.esp{background:#f1f8f1;border:1px solid #cfe6d0;border-radius:4px;padding:8px 12px;margin:8px 0}
+.esp b{color:#1b5e20}
+.res{display:grid;grid-template-columns:200px 1fr;gap:10px;margin-top:8px}
+.res select.pasa{background:#e8f5e9}.res select.falla{background:#fdecea}.res select.bloq{background:#fff8e1}
+a.ir{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;padding:3px 10px;border-radius:4px;font-size:12px;margin-left:auto}
+a.ir:hover{background:var(--teal2)}
+code{background:#f2f2ef;padding:1px 5px;border-radius:3px;font-size:12.5px}
+.note{background:#fff8e1;border:1px solid #f3e0a6;border-radius:4px;padding:8px 12px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpis div{border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:#fff}
+.kpis .k{font-size:11px;color:var(--mut);text-transform:uppercase}.kpis .v{font-size:22px;font-weight:600}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:4px;padding:7px 12px;cursor:pointer;font-size:13px}
+.btn.sec{background:#e9ecec;color:var(--txt)}
+@media print{
+  header button,nav,a.ir,.noprint{display:none}
+  header{position:static;background:#fff;color:#000;border-bottom:2px solid #000}
+  .wrap{display:block}main{padding:0}
+  .card{break-inside:avoid;border-color:#bbb}
+  body{background:#fff;font-size:12px}
+}
+@media (max-width:900px){nav{display:none}.res{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Instructivo de pruebas · Prototipo del Sistema de Evaluación del Desempeño Profesoral</h1>
+  <span class="prog" id="prog"></span>
+  <button onclick="window.print()">Imprimir / PDF</button>
+  <button onclick="exportar()">Exportar resultados (CSV)</button>
+  <button onclick="borrar()">Borrar resultados</button>
+</header>
+<div class="wrap">
+<nav id="nav"></nav>
+<main id="main">
+
+<div class="card" id="intro">
+  <h3>Objetivo</h3>
+  <p style="margin-top:0">Verificar que el prototipo aplica correctamente la propuesta de ajuste de la evaluación del desempeño profesoral contenida en el proyecto de acuerdo del Consejo Académico (v3) y en el proyecto de modificación del Estatuto Profesoral (Consejo Superior, v4): escala de respuesta, pesos de los instrumentos, clases y pesos de los ítems, «No aplica», cálculo, reglas de categoría, coevaluación entre pares con diálogo, validez de las respuestas estudiantiles y consecuencias del incumplimiento.</p>
+  <h3>Antes de empezar</h3>
+  <ol style="margin:0 0 8px 20px;padding:0">
+    <li>El prototipo está en <a href="index.html" target="_blank">https://cesarjulio.github.io/prototipo-evaluacion-desempeno-profesoral/</a>. Los botones «Abrir en el prototipo» de cada prueba lo abren en otra pestaña, en la pantalla indicada.</li>
+    <li>Use Chrome, Edge u otro navegador actualizado.</li>
+    <li>Abra el prototipo y pulse <b>«Reiniciar datos de prueba»</b> (arriba a la derecha) para partir de los datos iniciales. Los valores esperados de este instructivo corresponden a esos datos.</li>
+    <li>Ejecute las pruebas en orden: algunas dependen de la anterior (se indica en cada una).</li>
+    <li>Para cada prueba, marque el resultado y escriba observaciones si algo no coincide. El avance se guarda en este navegador; al final puede imprimir el informe o exportarlo en CSV.</li>
+  </ol>
+  <div class="note">Todos los profesores, documentos, grupos y respuestas del prototipo son ficticios. Los resultados de este instructivo no corresponden a ninguna persona real.</div>
+</div>
+
+<div class="card">
+  <h3>Datos de la sesión de prueba</h3>
+  <div class="row">
+    <div><label>Responsable de la prueba</label><input type="text" data-meta="responsable"></div>
+    <div><label>Dependencia</label><input type="text" data-meta="dependencia"></div>
+    <div><label>Fecha</label><input type="date" data-meta="fecha"></div>
+    <div><label>Navegador</label><input type="text" data-meta="navegador" placeholder="Chrome, Edge…"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Resumen</h3>
+  <div class="kpis" id="kpis"></div>
+</div>
+
+<div class="card">
+  <h3>Datos de prueba del prototipo</h3>
+  <table><thead><tr><th>Profesor</th><th>Categoría</th><th>Vinculación</th><th>Campo</th><th>Situación que permite probar</th></tr></thead><tbody>
+  <tr><td>Docente de prueba 01</td><td>Auxiliar</td><td>Planta</td><td>Matemáticas</td><td>Desempeño alto y consistente (Excelente)</td></tr>
+  <tr><td>Docente de prueba 02</td><td>Auxiliar</td><td>Ocasional</td><td>Matemáticas</td><td>Autoevaluación y coevaluación altas; estudiantes y directivos más bajos</td></tr>
+  <tr><td>Docente de prueba 03</td><td>Asistente</td><td>Planta</td><td>Matemáticas</td><td>Regla 1: promedio alto con un ítem crítico bajo (puntualidad)</td></tr>
+  <tr><td>Docente de prueba 04</td><td>Asociado</td><td>Planta</td><td>Matemáticas</td><td>Regla 2: heteroevaluación estudiantil inferior a 60</td></tr>
+  <tr><td>Docente de prueba 05</td><td>Titular</td><td>Planta</td><td>Matemáticas</td><td>Excelente; un solo coevaluador de campo afín</td></tr>
+  <tr><td>Docente de prueba 06</td><td>Auxiliar</td><td>Ocasional</td><td>Matemáticas</td><td>No diligenció la autoevaluación</td></tr>
+  <tr><td>Docente de prueba 07</td><td>Auxiliar</td><td>Planta</td><td>Matemáticas</td><td>Coevaluación pendiente (flujo completo) y grupo sin el mínimo de respuestas</td></tr>
+  <tr><td>Docente de prueba 08 a 10</td><td>Asistente / Titular</td><td>Planta y ocasional</td><td>Matemáticas y Estadística</td><td>Desempeños intermedios y buenos; evaluación mutua inevitable (05 y 10)</td></tr>
+  <tr><td>Docente de prueba 11</td><td>Auxiliar</td><td>Planta</td><td>Pedagogía</td><td>Sin colegas para coevaluar: redistribución del peso</td></tr>
+  <tr><td>Docente de prueba 12</td><td>Asistente</td><td>Ocasional</td><td>Matemáticas</td><td>Desempeño intermedio</td></tr>
+  </tbody></table>
+</div>
+
+<div id="pruebas"></div>
+
+<div class="card" id="cierre">
+  <h3>Conclusión de la sesión</h3>
+  <div class="row">
+    <div><label>Concepto general</label><select data-meta="concepto"><option value="">Seleccione…</option><option>El prototipo aplica correctamente la propuesta</option><option>Aplica la propuesta con observaciones menores</option><option>Requiere ajustes antes de nuevas pruebas</option></select></div>
+  </div>
+  <label style="margin-top:8px">Observaciones generales y ajustes sugeridos a la propuesta</label>
+  <textarea data-meta="observaciones" style="min-height:90px"></textarea>
+  <div class="row" style="margin-top:20px">
+    <div style="border-top:1px solid #999;padding-top:4px;margin-top:40px;font-size:12px">Firma del responsable de la prueba</div>
+    <div style="border-top:1px solid #999;padding-top:4px;margin-top:40px;font-size:12px">Revisó</div>
+  </div>
+</div>
+</main>
+</div>
+
+<script>
+"use strict";
+const PROTO = 'index.html';
+// Cada prueba: id, grupo, titulo, art, ruta (hash del prototipo), pre, pasos[], esperado[]
+const PRUEBAS = [
+ {g:'Preparación', id:'TP-00', t:'Reinicio de los datos de prueba', ruta:'inicio',
+  pasos:['Abra el prototipo.','Pulse «Reiniciar datos de prueba» y confirme.'],
+  esp:['La pantalla de Inicio muestra 12 profesores de prueba y 16 instrumentos.','La franja amarilla indica «Prototipo de pruebas · Datos ficticios».']},
+ {g:'Generales', id:'TP-01', t:'Indicadores de la pantalla de Inicio', art:'Arts. 106 y 106E', ruta:'inicio',
+  pasos:['Revise los cuatro indicadores de la parte superior.','Revise la tabla «Perfiles de prueba».'],
+  esp:['«Excelente (propuesta)»: <b>2 de 12</b>; «Sistema actual»: <b>4 de 12</b>.','Docente 03: propuesta 93,75 Sobresaliente; sistema actual 96,26 Excelente.','Docente 04: propuesta 70,91 Aceptable; sistema actual 81,51 Sobresaliente.']},
+ {g:'Generales', id:'TP-02', t:'Reglas de la propuesta', art:'Arts. 106, 106A y 106C; Anexo 2', ruta:'reglas',
+  pasos:['Abra «Reglas de la propuesta».','Compare los pesos, la escala y el número de ítems por instrumento.'],
+  esp:['Pesos: Autoevaluación 10 %, Coevaluación 20 %, Heteroevaluación administrativa 30 %, Heteroevaluación estudiantil 40 %.','Escala: Nunca 0, Casi nunca 25, A veces 50, Casi siempre 75, Siempre 100.','Ítems (Auxiliar / Asistente / Asociado / Titular): Autoevaluación 25/27/29/32; Coevaluación 24/27/29/32; Administrativa 12/14/16/19; Estudiantil 18 en todas.','Clases: Crítico peso 3, Esencial peso 2, Complementario peso 1.']},
+
+ {g:'Autoevaluación', id:'TP-03', t:'Todas las preguntas son obligatorias', art:'Art. 106A', ruta:'auto/P07',
+  pasos:['Abra la autoevaluación del Docente de prueba 07.','Pulse «Limpiar respuestas».','Verifique que ninguna opción queda marcada.','Pulse «Finalizar autoevaluación».'],
+  esp:['Ninguna opción aparece marcada por defecto.','Aparece «No se puede finalizar» con la lista de preguntas sin respuesta, y las filas se resaltan en rojo.']},
+ {g:'Autoevaluación', id:'TP-04', t:'«No aplica» bloqueado si la actividad está en la planeación', art:'Art. 106B, nums. 1 y 2', ruta:'auto/P07', dep:'TP-03',
+  pasos:['En el mismo formulario, revise la columna «No aplica» de F11a, F11b, F12b y F12c.','Revise la tarjeta «Actividades registradas en la planeación aprobada».'],
+  esp:['La planeación del Docente 07 registra F11b, F12b y F13a.','F11b y F12b tienen «No aplica» deshabilitado (gris) y el texto «Actividad registrada en la planeación».','F11a y F12c permiten «No aplica».','Los ítems críticos y esenciales que no dependen de la asignación (por ejemplo F1, F13b, E9, R1) muestran «—» en «No aplica».']},
+ {g:'Autoevaluación', id:'TP-05', t:'Soporte obligatorio para «Siempre» o «Casi siempre»', art:'Art. 106G, num. 1', ruta:'auto/P07', dep:'TP-04',
+  pasos:['Marque «Siempre» en F13b.','Observe el campo que aparece debajo del ítem.','Pulse «Finalizar autoevaluación» sin escribir el soporte.'],
+  esp:['Debajo de F13b aparece «Soporte requerido: Registro de calificaciones en el sistema académico…» con un campo de texto.','El mensaje de error incluye «F13b: la respuesta «Siempre» requiere soporte (art. 106G, num. 1)».','Lo mismo ocurre con F11a, F11b, F12b, F12c, F13a y E9.']},
+ {g:'Autoevaluación', id:'TP-06', t:'Puntaje en vivo: comparación con el sistema actual', art:'Arts. 106A y 106D', ruta:'auto/P07', dep:'TP-05',
+  pasos:['Responda todas las preguntas con «Siempre» (y «No aplica» en F11a y F12c).','Observe el panel «POA».','Cambie R1 (ítem crítico) a «Nunca» y observe de nuevo el panel.'],
+  esp:['Con todo «Siempre»: sistema actual 20,00 % (100 % del máximo) y propuesta 100,00 / 100 (POA = 10,00).','Con R1 en «Nunca», la propuesta baja más que el sistema actual: «Nunca» vale 0 (no 20 %) y R1 pesa 3.']},
+ {g:'Autoevaluación', id:'TP-07', t:'Finalizar la autoevaluación', art:'Art. 106D', ruta:'auto/P07', dep:'TP-06',
+  pasos:['Escriba un soporte en cada campo «Soporte requerido».','Pulse «Finalizar autoevaluación».','Vuelva a la lista con «Atrás».'],
+  esp:['Mensaje verde: «Autoevaluación finalizada y guardada. POA = … de 10».','En la lista, el Docente 07 aparece FINALIZADO con el nuevo POA.']},
+
+ {g:'Coevaluación', id:'TP-08', t:'Designación de coevaluadores entre pares', art:'Art. 102A; art. décimo primero CA', ruta:'coe',
+  pasos:['Abra «Coevaluación» y revise la tabla «1. Designación de coevaluadores».'],
+  esp:['Docente 01 (Auxiliar, Planta, Matemáticas): Docente 07 con criterio «1. Mismo campo, vinculación y categoría» y Docente 03 con «2. … categoría superior».','Docente 05 (Titular): solo Docente 10, «3. Campo afín, misma vinculación», con aviso «Solo un colega disponible».','Docente 10: aviso «evaluación mutua inevitable».','Docente 11 (Pedagogía): «Sin colegas habilitados» y estado NO RECIBIDA (art. 102C).','Ningún profesor tiene más de 4 coevaluaciones a cargo.','Ninguna designación mezcla planta con ocasional.']},
+ {g:'Coevaluación', id:'TP-09', t:'El instrumento se bloquea sin observación ni diálogo', art:'Art. 102A, num. 3', ruta:'coe/P07/P04',
+  pasos:['En la tabla «2. Coevaluaciones a cargo», abra la fila Coevaluador: Docente 04 · Evaluado: Docente 07 (estado PENDIENTE).','Intente marcar una respuesta en el instrumento (paso 3).'],
+  esp:['El paso 1 «Observación» aparece activo; los pasos 2 y 3 aparecen atenuados.','Las opciones del instrumento están deshabilitadas, con el aviso «El instrumento se habilita cuando se registran la observación y el encuentro de diálogo».']},
+ {g:'Coevaluación', id:'TP-10', t:'Orden: observación, luego encuentro de diálogo', art:'Art. 102A, num. 3; art. décimo segundo CA', ruta:'coe/P07/P04', dep:'TP-09',
+  pasos:['Pulse «Registrar encuentro de diálogo» sin haber registrado la observación.','Registre la observación: fecha 10/04/2027 y aspectos observados con al menos 20 caracteres.','Registre el encuentro con fecha 05/04/2027 y evidencias revisadas (al menos 20 caracteres).','Cambie la fecha del encuentro a 12/04/2027 y vuelva a registrarlo.'],
+  esp:['Paso 1: «Primero registre la observación».','Paso 2: «Observación registrada».','Paso 3: «El encuentro de diálogo debe ser posterior a la observación».','Paso 4: «Encuentro registrado: instrumento habilitado»; el instrumento ya permite responder.']},
+ {g:'Coevaluación', id:'TP-11', t:'Justificaciones y observaciones obligatorias', art:'Art. 106G, nums. 2 y 3', ruta:'coe/P07/P04', dep:'TP-10',
+  pasos:['Responda «Siempre» en todos los ítems.','Pulse «Enviar coevaluación».','Cambie R1 a «Nunca» y vuelva a enviar.'],
+  esp:['Con todo «Siempre» aparece el campo «Justificación obligatoria: marcó «Siempre» en todos los ítems».','Errores por cada componente: la fortaleza y el aspecto por mejorar deben tener entre 20 y 500 caracteres.','Con R1 en «Nunca»: aparece un campo de justificación bajo R1 y el error «R1: ítem crítico con «Nunca» requiere justificación».']},
+ {g:'Coevaluación', id:'TP-12', t:'Envío de la coevaluación y efecto en el resultado', art:'Arts. 102A (parágrafo) y 106D, num. 3', ruta:'coe/P07/P04', dep:'TP-11',
+  pasos:['Escriba la justificación de R1 (o devuélvalo a «Siempre» y escriba la justificación de «Siempre» en todo).','Escriba una fortaleza y un aspecto por mejorar en cada componente.','Pulse «Enviar coevaluación».','Abra «Resultados por profesor» y seleccione al Docente 07.'],
+  esp:['Mensaje verde: «Coevaluación enviada. Puntaje de este coevaluador: … / 100».','En Resultados, la coevaluación del Docente 07 indica «(2 evaluadores)» (antes de la prueba indicaba 1) y el POC es el promedio de los dos coevaluadores.']},
+
+ {g:'Heteroevaluación administrativa', id:'TP-13', t:'Validaciones del director de programa', art:'Art. 106G, nums. 2 y 3', ruta:'adm/P02/director',
+  pasos:['Abra la heteroevaluación del director de programa para el Docente 02.','Cambie F13b (crítico) a «Casi nunca».','Borre el texto de una fortaleza y pulse «Enviar heteroevaluación».','Escriba la justificación de F13b y la fortaleza, y vuelva a enviar.'],
+  esp:['Aparece un campo de justificación obligatoria bajo F13b.','Errores: justificación de F13b y fortaleza con menos de 20 caracteres.','Al corregir: «Heteroevaluación enviada. Puntaje de este evaluador: … / 100».']},
+ {g:'Heteroevaluación administrativa', id:'TP-14', t:'Promedio del director y del decano', art:'Art. 106D, num. 3', ruta:'adm',
+  pasos:['Vuelva a la lista de la heteroevaluación administrativa.','Revise la fila del Docente 02.'],
+  esp:['Director y decano aparecen FINALIZADO.','El POHDC de la propuesta (máximo 30) corresponde al promedio de los dos evaluadores multiplicado por 0,30.']},
+
+ {g:'Heteroevaluación estudiantil', id:'TP-15', t:'Mínimo de respuestas por grupo', art:'Art. 106F, nums. 1 y 2', ruta:'est/P07',
+  pasos:['Abra «Heteroevaluación Estudiantil» y pulse «Grupos» en el Docente 07.','Revise la tabla de validez.'],
+  esp:['G1 (34 matriculados) tiene 15 y 16 respuestas válidas por momento: «Sí» se computa.','G2 (15 matriculados) tiene 4 respuestas válidas por momento (27 %): «No alcanza el mínimo: se agrega».','Cada momento muestra formularios excluidos (misma respuesta en todos los ítems).']},
+ {g:'Heteroevaluación estudiantil', id:'TP-16', t:'Formulario en «línea recta» no se computa', art:'Art. 106F, num. 3; art. 106B', ruta:'est/P07/G1|m1', dep:'TP-15',
+  pasos:['Pulse «Responder como estudiante» en G1, primer momento.','Verifique que no existe la columna «No aplica».','Marque «Siempre» en todos los ítems y envíe.','Vuelva a «Grupos».'],
+  esp:['El formulario no tiene «No aplica».','Mensaje: «Respuesta registrada, pero no se computa: Misma respuesta en todos los ítems».','En G1, primer momento, «Excluidos» aumenta en 1 y «Válidos» no cambia.']},
+ {g:'Heteroevaluación estudiantil', id:'TP-17', t:'Formulario válido', art:'Art. 106F', ruta:'est/P07/G1|m2', dep:'TP-16',
+  pasos:['Responda como estudiante en G1, segundo momento, con respuestas variadas (no todas iguales).','Envíe y vuelva a «Grupos».'],
+  esp:['Mensaje: «Respuesta registrada y válida».','En G1, segundo momento, «Válidos» aumenta en 1.']},
+
+ {g:'Resultados', id:'TP-18', t:'Regla 1: Excelente exige ítems críticos de 75 o más', art:'Art. 106E, num. 1', ruta:'resultados/P03',
+  pasos:['Abra «Resultados por profesor» y seleccione al Docente 03.'],
+  esp:['Resultado global 93,75; categoría <b>Sobresaliente</b>, con la nota «Por puntaje sería Excelente».','Mensaje de la regla 1: ítem crítico por debajo de 75: E12a en POHE (40,56) y E12a en POC (37,50).','Sistema actual: 96,26 Excelente.']},
+ {g:'Resultados', id:'TP-19', t:'Regla 2: estudiantes por debajo de 60', art:'Art. 106E, num. 2', ruta:'resultados/P04',
+  pasos:['Seleccione al Docente 04.'],
+  esp:['POHE = 47,16; resultado global 70,91.','Categoría <b>Aceptable</b> («Por puntaje sería Bueno») con el mensaje de la regla 2.','Consecuencia: acción de cualificación (resultado Aceptable e ítems por debajo de 60).','Sistema actual: 81,51 Sobresaliente.']},
+ {g:'Resultados', id:'TP-20', t:'Autoevaluación no diligenciada vale cero', art:'Art. 102B, num. 1', ruta:'resultados/P06',
+  pasos:['Seleccione al Docente 06.'],
+  esp:['La autoevaluación aparece «No diligenciada: 0», con POA 0,00.','Nota: «Autoevaluación no diligenciada: se califica con cero (art. 102B, num. 1)».','Resultado global 73,93, Bueno.']},
+ {g:'Resultados', id:'TP-21', t:'Instrumento no recibido: redistribución del peso', art:'Art. 102C, num. 2', ruta:'resultados/P11',
+  pasos:['Seleccione al Docente 11.'],
+  esp:['Coevaluación «No recibida», con peso 0.','Peso de la heteroevaluación administrativa: 38,57 % (base 30); de la estudiantil: 51,42 % (base 40). La autoevaluación conserva 10 %.','Nota sobre el art. 102C y aclaración de que en el sistema actual el instrumento faltante aporta 0.','Resultado global 86,39, Sobresaliente.']},
+ {g:'Resultados', id:'TP-22', t:'Dos decimales sin redondear', art:'Art. 106D, num. 6', ruta:'resultados/P03',
+  pasos:['En el Docente 03, sume la columna «Aporte».'],
+  esp:['Aportes: POA 9,91 + POC 18,24 + POHDC 29,86 + POHE 35,74 = <b>93,75</b>.','Cada aporte se trunca: por ejemplo, 99,12 × 10 % = 9,912 se muestra 9,91.']},
+ {g:'Resultados', id:'TP-23', t:'Semáforo por ítem y acción de cualificación', art:'Art. 106I', ruta:'resultados/P03',
+  pasos:['En el Docente 03, baje a «Semáforo por ítem».','Busque la fila E12a.'],
+  esp:['E12a aparece en rojo (crítico, menos de 60) en POC y en POHE.','Los ítems de 90 o más aparecen en verde oscuro; de 75 a 89,99 en verde claro; de 60 a 74,99 en amarillo.','Arriba, «Consecuencia: acción de cualificación … máximo un semestre».']},
+ {g:'Resultados', id:'TP-24', t:'Consolidado: distribución de categorías', art:'Arts. 106 y 106E', ruta:'consolidado',
+  pasos:['Abra «Consolidado y comparación».'],
+  esp:['Excelente: sistema actual 4, propuesta 2.','La tabla de detalle muestra para cada profesor los cuatro puntajes, el resultado global y las reglas aplicadas (Regla 1, Regla 2, Art. 102B, Art. 102C).','Si ya ejecutó TP-07 y TP-12, los valores del Docente 07 pueden diferir de los iniciales.']},
+
+ {g:'Casos de los 16 instrumentos', id:'TP-25', t:'Cuadro de los 16 instrumentos', art:'Anexo 1 CA', ruta:'casos',
+  pasos:['Abra «Casos: 16 instrumentos».','Revise el cuadro de 4 tipos de evaluación por 4 categorías.'],
+  esp:['Hay 16 tarjetas; cada una muestra el número de ítems, el puntaje actual y el de la propuesta, y su aporte.','Los pesos de cada fila indican el cambio: POA 20 → 10, POC 20 → 20, POHDC 30 → 30, POHE 30 → 40.']},
+ {g:'Casos de los 16 instrumentos', id:'TP-26', t:'Cálculo de un caso paso a paso', art:'Art. 106D', ruta:'casos/adm|Titular',
+  pasos:['Seleccione la tarjeta Heteroevaluación Administrativa · Titular.','Lea la explicación y despliegue «Cálculo ítem por ítem».'],
+  esp:['La explicación muestra las dos fórmulas con sus valores: sistema actual Σ valores ÷ (5 × ítems respondidos) y propuesta Σ (peso × puntaje) ÷ Σ pesos.','Aparece la regla de categoría: «F13b = 25,00 queda por debajo de 75 en un ítem crítico».','La tabla detalla respuesta, valor actual, puntaje propuesto, peso y peso × puntaje de cada ítem.']},
+ {g:'Casos de los 16 instrumentos', id:'TP-27', t:'Modificar respuestas de un caso', art:'Arts. 106A y 106C', ruta:'casos/coe|Asociado',
+  pasos:['Seleccione Coevaluación · Asociado.','En «Respuestas del caso», cambie un ítem crítico a «Nunca».','Pulse «Marcar todo «Siempre»».','Pulse «Restablecer caso».'],
+  esp:['Al cambiar una respuesta se recalculan el panel y la tarjeta del cuadro.','Con todo «Siempre»: sistema actual 100,00 % y propuesta 100,00.','«Restablecer caso» devuelve las respuestas iniciales.']},
+ {g:'Casos de los 16 instrumentos', id:'TP-28', t:'Caso estudiantil: formularios excluidos', art:'Art. 106F, num. 3', ruta:'casos/est|Auxiliar',
+  pasos:['Seleccione Heteroevaluación Estudiantil · Auxiliar.'],
+  esp:['La explicación indica que de 27 formularios, 3 tienen la misma respuesta en todos los ítems y no se computan en la propuesta, mientras el sistema actual los incluye.','El puntaje de la propuesta es menor que el del sistema actual.']},
+
+ {g:'Persistencia', id:'TP-29', t:'Los datos se conservan y se pueden reiniciar', ruta:'coe',
+  pasos:['Recargue la página del prototipo (F5).','Verifique que la coevaluación Docente 04 → Docente 07 sigue FINALIZADO (si ejecutó TP-12).','Pulse «Reiniciar datos de prueba» y confirme.'],
+  esp:['Después de recargar, los cambios se conservan.','Después de reiniciar, la coevaluación Docente 04 → Docente 07 vuelve a PENDIENTE y los indicadores de Inicio vuelven a los de TP-01.']},
+];
+
+const LS = 'instructivo_pruebas_prototipo_v1';
+let EST = {}; try{ EST = JSON.parse(localStorage.getItem(LS))||{}; }catch(e){ EST={}; }
+EST.r = EST.r||{}; EST.meta = EST.meta||{};
+const guardar = ()=>{ try{ localStorage.setItem(LS, JSON.stringify(EST)); }catch(e){} };
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ETQ = {'':'Sin ejecutar', pasa:'Pasa', falla:'No pasa', bloq:'Bloqueada'};
+
+function pintar(){
+  let h='', g='';
+  for(const p of PRUEBAS){
+    if(p.g!==g){ g=p.g; h+=`<h2 id="g-${esc(g)}">${esc(g)}</h2>`; }
+    const r = EST.r[p.id]||{};
+    h += `<div class="card tp ${r.e||''}" id="${p.id}">
+      <div class="head"><span class="id">${p.id}</span><b>${esc(p.t)}</b>${p.art?`<span class="art">${esc(p.art)}</span>`:''}<a class="ir" href="${PROTO}#${p.ruta}" target="_blank">Abrir en el prototipo</a></div>
+      ${p.dep?`<div style="font-size:12px;color:var(--mut)">Requiere: ${p.dep}</div>`:''}
+      <ol>${p.pasos.map(x=>`<li>${x}</li>`).join('')}</ol>
+      <div class="esp"><b>Resultado esperado</b><ul style="margin:4px 0 0 18px;padding:0">${p.esp.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="res"><div><label>Resultado</label><select data-id="${p.id}" class="${r.e||''}">${Object.entries(ETQ).map(([k,v])=>`<option value="${k}" ${r.e===k||(!r.e&&k==='')?'selected':''}>${v}</option>`).join('')}</select></div>
+      <div><label>Observaciones</label><textarea data-obs="${p.id}">${esc(r.o||'')}</textarea></div></div></div>`;
+  }
+  document.getElementById('pruebas').innerHTML = h;
+  document.querySelectorAll('select[data-id]').forEach(s=>s.onchange=e=>{ const id=e.target.dataset.id; EST.r[id]={...(EST.r[id]||{}), e:e.target.value}; guardar(); e.target.className=e.target.value; document.getElementById(id).className='card tp '+e.target.value; resumen(); });
+  document.querySelectorAll('textarea[data-obs]').forEach(t=>t.oninput=e=>{ const id=e.target.dataset.obs; EST.r[id]={...(EST.r[id]||{}), o:e.target.value}; guardar(); });
+  document.querySelectorAll('[data-meta]').forEach(i=>{ i.value = EST.meta[i.dataset.meta]||''; i.oninput=i.onchange=e=>{ EST.meta[e.target.dataset.meta]=e.target.value; guardar(); }; });
+  resumen();
+}
+function resumen(){
+  const c = {pasa:0, falla:0, bloq:0, '':0};
+  PRUEBAS.forEach(p=>c[(EST.r[p.id]||{}).e||'']++);
+  const hechas = PRUEBAS.length - c[''];
+  document.getElementById('prog').textContent = `${hechas} de ${PRUEBAS.length} pruebas ejecutadas`;
+  document.getElementById('kpis').innerHTML = `<div><div class="k">Pruebas</div><div class="v">${PRUEBAS.length}</div></div><div><div class="k">Pasan</div><div class="v" style="color:#2e7d32">${c.pasa}</div></div><div><div class="k">No pasan</div><div class="v" style="color:#c62828">${c.falla}</div></div><div><div class="k">Bloqueadas / sin ejecutar</div><div class="v">${c.bloq} / ${c['']}</div></div>`;
+  let g='', n='<a href="#intro">Inicio del instructivo</a>';
+  for(const p of PRUEBAS){ if(p.g!==g){ g=p.g; n+=`<div class="g">${esc(g)}</div>`; } n+=`<a href="#${p.id}"><span class="d ${(EST.r[p.id]||{}).e||''}"></span>${p.id} ${esc(p.t)}</a>`; }
+  n += '<div class="g">Cierre</div><a href="#cierre">Conclusión de la sesión</a>';
+  document.getElementById('nav').innerHTML = n;
+}
+function exportar(){
+  const txt = s => '"'+String(s??'').replace(/<[^>]+>/g,'').replace(/"/g,'""')+'"';
+  const filas = [['Prueba','Grupo','Título','Artículo','Resultado','Observaciones'].map(txt).join(';')];
+  PRUEBAS.forEach(p=>{ const r=EST.r[p.id]||{}; filas.push([p.id,p.g,p.t,p.art||'',ETQ[r.e||''],r.o||''].map(txt).join(';')); });
+  filas.push(''); Object.entries(EST.meta).forEach(([k,v])=>filas.push([k,v].map(txt).join(';')));
+  const blob = new Blob(['﻿'+filas.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Resultados_pruebas_prototipo.csv'; a.click();
+}
+function borrar(){ if(confirm('¿Borrar los resultados y observaciones registrados en este instructivo?')){ EST={r:{},meta:{}}; guardar(); pintar(); } }
+pintar();
+</script>
+</body>
+</html>
